@@ -1,6 +1,8 @@
 // import 'package:jitsi_meet/feature_flag/feature_flag.dart';
 // import 'package:jitsi_meet/jitsi_meet.dart';
-import 'package:jitsi_meet_v1/jitsi_meet.dart';
+// import 'package:jitsi_meet_v1/jitsi_meet.dart';
+
+// import 'package:jitsi_meet_wrapper/jitsi_meet_wrapper.dart';
 
 class JitsiMeetMethods {
   void createMeeting({
@@ -33,19 +35,20 @@ class JitsiMeetMethods {
       //   ..audioMuted = isAudioMuted
       //   ..videoMuted = isVideoMuted;
 
-      var options = JitsiMeetingOptions(
-          // roomNameOrUrl: roomName,
-          // subject: 'Bible Study',
-          // userDisplayName: name,
-          // userEmail: _authMethods.user.email,
-          // userAvatarUrl: _authMethods.user.photoURL,
-          // isAudioMuted: isAudioMuted,
-          // isVideoMuted: isVideoMuted,
-          room: roomName);
+      // var options = JitsiMeetingOptions(
+      //   roomNameOrUrl: roomName,
+      //   subject: 'Class room',
+      //   userDisplayName: name,
+      //   // userEmail: _authMethods.user.email,
+      //   // userAvatarUrl: _authMethods.user.photoURL,
+      //   isAudioMuted: isAudioMuted,
+      //   isVideoMuted: isVideoMuted,
+      //   // room: roomName
+      // );
 
       // _firestoreMethods.addToMeetingHistory(roomName);
+      // await JitsiMeetWrapper.joinMeeting(options: options);
       // await JitsiMeet.joinMeeting(options);
-      await JitsiMeet.joinMeeting(options);
     } catch (error) {
       print("error: $error");
     }
