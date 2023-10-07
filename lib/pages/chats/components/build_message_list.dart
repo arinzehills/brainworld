@@ -1,5 +1,5 @@
 import 'package:brainworld/constants/constant.dart';
-import 'package:brainworld/pages/chats/models/message.dart';
+import 'package:brainworld/models/message.dart';
 import 'package:flutter/material.dart';
 
 class BuildMessageList extends StatefulWidget {

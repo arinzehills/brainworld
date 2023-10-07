@@ -20,7 +20,7 @@ class _CustomTabState extends State<CustomTab> {
       margin: EdgeInsets.only(top: 5, bottom: 0),
       width: double.infinity,
       height: double.infinity,
-      child: Column(
+      child: Wrap(
         children: [
           SizedBox(
             height: 60,

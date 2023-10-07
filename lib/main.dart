@@ -1,4 +1,5 @@
 import 'package:brainworld/components/bottomnavigation.dart';
+import 'package:brainworld/custom_splash.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/services/cart_service.dart';
@@ -23,11 +24,11 @@ class MyApp extends StatelessWidget {
       catchError: (_, __) => null,
       value: AuthService().getuserFromStorage(),
       child: GetMaterialApp(
-        title: 'Flutter Demo',
+        title: 'Brain World',
         theme: ThemeData(
           primarySwatch: Colors.blue,
         ),
-        home: Wrapper(),
+        home: CustomSplashScreen(),
       ),
     );
   }

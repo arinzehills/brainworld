@@ -161,6 +161,7 @@ class _UploadCourseState extends State<UploadCourse> {
                         child: MyButton(
                       isGradientButton: true,
                       gradientColors: myOrangeGradientTransparent,
+                      loadingState: loading,
                       placeHolder: 'UPLOAD',
                       pressed: () async {
                         setState(() => {loading = true});
@@ -179,8 +180,6 @@ class _UploadCourseState extends State<UploadCourse> {
                             video: widget.courseinfo!.video,
                             videos: videos);
                         print(course.usersid);
-                        loadingStatus(context, 'adding post..');
-
                         var res = await CourseService().addCourse(course);
                         var response = json.decode(res.body);
                         print(response);
@@ -404,5 +403,4 @@ class _UploadCourseState extends State<UploadCourse> {
   //         .toList(),
   //   ),
   // );
-
 }

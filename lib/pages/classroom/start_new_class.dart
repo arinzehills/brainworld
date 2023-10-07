@@ -145,7 +145,6 @@ class _StartNewClassState extends State<StartNewClass> {
             gradientColors: myblueGradientTransparent,
             widthRatio: 0.80,
             pressed: () async {
-              // Get.to(AddToLocalLibray());
               _jitsiMeet.createMeeting(
                   roomName: meetingCode,
                   isAudioMuted: true,

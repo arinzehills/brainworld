@@ -7,7 +7,7 @@ import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/controllers/post_controller.dart';
 import 'package:brainworld/models/user.dart';
-import 'package:brainworld/pages/chats/models/posts_model.dart';
+import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/pages/upload/post_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -63,7 +63,7 @@ class _MyHomePageState extends State<MyHomePage> {
   void socketServer() {
     try {
       //Configure socket Transport
-      socket = io(generalUrl, <String, dynamic>{
+      socket = io(socketUrl, <String, dynamic>{
         'transports': ['websocket'],
         'autoConnect': false,
       });
@@ -71,7 +71,12 @@ class _MyHomePageState extends State<MyHomePage> {
       socket.on('connect', (data) => print('Connected:' + socket.id!));
       socket.on('connect_error',
           (error) => print('Connnection Error:' + error.message.toString()));
-      socket.on('error', (error) => print('Error:' + error.message.toString()));
+      socket.on(
+          'error',
+          (error) => {
+                print('Whaat is the error'),
+                print(error),
+              });
     } catch (e) {
       print(e.toString());
     }
@@ -110,11 +115,12 @@ class _MyHomePageState extends State<MyHomePage> {
           child: Container(
             color: const Color(0xffF7F7F7),
             child: Wrap(
-              // mainAxisAlignment: MainAxisAlignment.center,
+              alignment: WrapAlignment.center,
               children: <Widget>[
                 Obx(
-                  () => chatUsersListController.allPost.length != 0
-                      ? ListView.builder(
+                  () => chatUsersListController.allPost.length == 0
+                      ? Loading()
+                      : ListView.builder(
                           itemCount: chatUsersListController.allPost.length,
                           shrinkWrap: true,
                           reverse: true,
@@ -140,8 +146,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               ),
                             );
                           },
-                        )
-                      : Loading(),
+                        ),
                 ),
                 // TextButton(
                 //     onPressed: () {

@@ -4,12 +4,7 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-class Constants {
-  Constants._();
-  static const double padding = 20;
-  static const double avatarRadius = 45;
-}
+import 'package:brainworld/constants/consts.dart';
 
 class SelectLibrary extends StatefulWidget {
   String? title;

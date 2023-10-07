@@ -48,7 +48,7 @@ class ProfileUserWidget extends StatefulWidget {
 }
 
 class _ProfileUserWidgetState extends State<ProfileUserWidget> {
-  late User user;
+  late User? user;
   bool loading = false;
   @override
   void initState() {
@@ -60,6 +60,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
     setState(() => {loading = true});
     Future.delayed(const Duration(seconds: 4));
     var value = await AuthService().getAUser(widget.userId);
+
     setState(() => user = value);
     setState(() => {loading = false});
   }
@@ -89,7 +90,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
     );
   }
 
-  Widget _buildProfile(loading) => loading
+  Widget _buildProfile(loading) => loading || user == null
       ? Wrap(children: [
           Skeleton(
               width: widget.skeltonWidth ?? 65,
@@ -131,7 +132,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                         ? 35
                         : 50,
                 imgUrl: widget.imageUrl ??
-                    user.profilePicture ??
+                    user!.profilePicture ??
                     'https://res.cloudinary.com/djsk1t9zp/image/upload/v1666397804/Books/haqv1lanbute2lb55w69.png',
               ),
             ),
@@ -141,7 +142,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                widget.comment ?? user.full_name,
+                widget.comment ?? user!.full_name,
                 overflow: TextOverflow.fade,
                 maxLines: 2,
                 style: TextStyle(
@@ -153,7 +154,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
               SizedBox(height: widget.withGapBwText ? 10 : null),
               Text(
                 (widget.isUserSubtitle
-                    ? '${user.full_name}, ${widget.subTitle}'
+                    ? '${user!.full_name}, ${widget.subTitle}'
                     : widget.subTitle ?? 'February 21, 2022'),
                 style: TextStyle(
                     color: widget.subTitleColor ?? textGreyColor, fontSize: 13),

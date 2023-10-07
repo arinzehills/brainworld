@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:brainworld/constants/api_utils_constants.dart';
 import 'package:brainworld/constants/constant.dart';
-import 'package:brainworld/pages/chats/models/cart_model.dart';
-import 'package:brainworld/pages/chats/models/order_info.dart';
-import 'package:brainworld/pages/chats/models/posts_model.dart';
+import 'package:brainworld/models/cart_model.dart';
+import 'package:brainworld/models/order_info.dart';
+import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

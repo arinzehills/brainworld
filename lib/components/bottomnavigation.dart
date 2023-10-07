@@ -5,13 +5,16 @@ import 'package:brainworld/controllers/chat_controller.dart';
 import 'package:brainworld/pages/books_library/books_library.dart';
 import 'package:brainworld/pages/chats/chat.dart';
 import 'package:brainworld/pages/homepage.dart';
-import 'package:brainworld/pages/laboratory/laboratory.dart';
+import 'package:brainworld/pages/laboratory/lab_home.dart';
+import 'package:brainworld/pages/laboratory/simulations/pendulumsimulation/pendulum_simulation.dart';
+import 'package:brainworld/pages/laboratory/simulations/springsimulation/my_spring_simulation.dart';
 import 'package:brainworld/pages/library/library.dart';
 import 'package:brainworld/pages/library/user_library.dart';
 import 'package:brainworld/pages/library/welcome/library_welcome.dart';
 import 'package:brainworld/pages/purchased/purchased.dart';
 import 'package:brainworld/pages/user/profile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
@@ -64,7 +67,8 @@ class _BottomNavigationState extends State<BottomNavigation>
       Chat(
           // chatUsersListController: chatUsersListController,
           ),
-      Laboratory(),
+      LabHome(),
+      // MySpringSimulation(),
       BooksLibrary(),
       Profile(),
     ];

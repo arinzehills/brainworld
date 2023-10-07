@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:brainworld/constants/api_utils_constants.dart';
 import 'package:brainworld/constants/constant.dart';
-import 'package:brainworld/pages/chats/models/books_model.dart';
+import 'package:brainworld/models/books_model.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:brainworld/models/user.dart';
@@ -145,8 +145,8 @@ class UploadService {
     var streamedResponse = await request.send();
 
     var response = await http.Response.fromStream(streamedResponse);
-    // print(response.body);
-    // print(response.statusCode);
+    print(response.body);
+    print(response.statusCode);
     return response;
   }
 
@@ -178,6 +178,8 @@ class UploadService {
     };
     var response = await AuthService().postData(data, 'upload/getAllBooks');
     //var datar=jsonDecode(response);
+    print('res.body');
+    print(response.body);
     var responseData = json.decode(response.body);
     var postMap = responseData['books'];
     // print('responseData');

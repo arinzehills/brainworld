@@ -1,4 +1,4 @@
-package com.example.brainworld
+package com.brainworldinc.app
 
 import io.flutter.embedding.android.FlutterActivity
 

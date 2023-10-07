@@ -5,9 +5,10 @@ import 'package:brainworld/components/nothing_yet_widget.dart';
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/books_library/add_to_books.dart';
-import 'package:brainworld/pages/chats/models/books_model.dart';
+import 'package:brainworld/models/books_model.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/services/upload_service.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
 
 import '../../constants/api_utils_constants.dart';
-import '../chats/models/isnewuser_data_model.dart';
+import 'package:brainworld/models/isnewuser_data_model.dart';
 
 class BooksLibrary extends StatefulWidget {
   const BooksLibrary({Key? key}) : super(key: key);
@@ -87,29 +88,33 @@ class _BooksLibraryState extends State<BooksLibrary> {
               return
                   // book_items_map['books'].length == 0
                   userInfoData.bookLib == true
-                      ? NothingYetWidget(
-                          pageTitle: 'UPLOAD TO BOOKS LIBRARY',
-                          pageHeader: "My Books Library",
-                          pageContentText:
-                              'Welcome to Brain world books you can buy books here with ease,\n'
-                              'You can also sell your own books here\n at any price u want',
-                          onClick: () async {
-                            var userModel = IsNewUserModel(
-                                id: user.id,
-                                username: user.full_name,
-                                newlyRegistered: true,
-                                bookLib: false,
-                                library: userInfoData.library == false
-                                    ? false
-                                    : true,
-                                lab: userInfoData.lab == false ? false : true,
-                                classRoom: true,
-                                chat: userInfoData.chat == false ? false : true,
-                                regAt: 'regAt');
-                            ;
-                            AuthService.setIsNewUser(userModel);
-                            MyNavigate.navigatejustpush(AddToBooks(), context);
-                          },
+                      ? Container(
+                          child: NothingYetWidget(
+                            pageTitle: 'UPLOAD TO BOOKS LIBRARY',
+                            pageHeader: "My Books Library",
+                            pageContentText:
+                                'Welcome to Brain world books you can buy books here with ease,\n'
+                                'You can also sell your own books here\n at any price you want',
+                            onClick: () async {
+                              var userModel = IsNewUserModel(
+                                  id: user.id,
+                                  username: user.full_name,
+                                  newlyRegistered: true,
+                                  bookLib: false,
+                                  library: userInfoData.library == false
+                                      ? false
+                                      : true,
+                                  lab: userInfoData.lab == false ? false : true,
+                                  classRoom: true,
+                                  chat:
+                                      userInfoData.chat == false ? false : true,
+                                  regAt: 'regAt');
+                              ;
+                              AuthService.setIsNewUser(userModel);
+                              MyNavigate.navigatejustpush(
+                                  AddToBooks(), context);
+                            },
+                          ),
                         )
                       : Stack(
                           children: [
@@ -119,108 +124,119 @@ class _BooksLibraryState extends State<BooksLibrary> {
                                 decoration: BoxDecoration(
                                     gradient: LinearGradient(
                                         colors: myOrangeGradientTransparent)),
-                                height: size(context).height * 0.22,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    ClipRRect(
-                                        borderRadius: BorderRadius.all(
-                                            Radius.circular(50)),
-                                        child: Image.asset(
-                                          "assets/images/brainworld-logo.png",
-                                          height: 80,
-                                        )),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        SizedBox(
-                                          height: 20,
-                                        ),
-                                        Text(
-                                          'Brain World',
-                                          style: TextStyle(
-                                              color: myhomepageBlue,
-                                              fontSize: 23,
-                                              fontWeight: FontWeight.w500),
-                                        ),
-                                        SizedBox(
-                                          height: 3,
-                                        ),
-                                        Text(
-                                          'Buy books at ease here on brain world',
-                                          style: TextStyle(color: Colors.white),
-                                        ),
-                                        SizedBox(
-                                          height: 8,
-                                        ),
-                                        Row(
-                                          children: [
-                                            Row(
-                                              children: [
-                                                SvgPicture.asset(
-                                                    'assets/svg/booksicon.svg',
-                                                    height: 12,
-                                                    fit: BoxFit.fill,
-                                                    color: Colors.white,
-                                                    semanticsLabel:
-                                                        'A red up arrow'),
-                                                SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Text(
-                                                  '${bookLength} books in your library',
-                                                  style: TextStyle(
+                                height: size(context).height * 0.28,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                      top: size(context).height * 0.05),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      ClipRRect(
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(50)),
+                                          child: Image.asset(
+                                            "assets/images/brainworld-logo.png",
+                                            height: 80,
+                                          )),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          SizedBox(
+                                            height: 20,
+                                          ),
+                                          Text(
+                                            'Brain World',
+                                            style: TextStyle(
+                                                color: myhomepageBlue,
+                                                fontSize: 23,
+                                                fontWeight: FontWeight.w500),
+                                          ),
+                                          SizedBox(
+                                            height: 3,
+                                          ),
+                                          Text(
+                                            'Buy books at ease here on brain world',
+                                            style:
+                                                TextStyle(color: Colors.white),
+                                          ),
+                                          SizedBox(
+                                            height: 8,
+                                          ),
+                                          Row(
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  SvgPicture.asset(
+                                                      'assets/svg/booksicon.svg',
+                                                      height: 12,
+                                                      fit: BoxFit.fill,
                                                       color: Colors.white,
-                                                      fontSize: 12),
-                                                ),
-                                              ],
-                                            ),
-                                            SizedBox(
-                                              width: 8,
-                                            ),
-                                            Row(
-                                              children: [
-                                                Icon(
-                                                  IconlyBold.scan,
-                                                  size: 15,
-                                                  color: Colors.white,
-                                                ),
-                                                SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Text(
-                                                  '${categoryLength} shelfs',
-                                                  style: TextStyle(
-                                                      color: Colors.white),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        )
-                                      ],
-                                    )
-                                  ],
+                                                      semanticsLabel:
+                                                          'A red up arrow'),
+                                                  SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  Text(
+                                                    '${bookLength} books in your library',
+                                                    style: TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 12),
+                                                  ),
+                                                ],
+                                              ),
+                                              SizedBox(
+                                                width: 8,
+                                              ),
+                                              Row(
+                                                children: [
+                                                  Icon(
+                                                    IconlyBold.scan,
+                                                    size: 15,
+                                                    color: Colors.white,
+                                                  ),
+                                                  SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  Text(
+                                                    '${categoryLength} shelfs',
+                                                    style: TextStyle(
+                                                        color: Colors.white),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          )
+                                        ],
+                                      )
+                                    ],
+                                  ),
                                 )),
                             Align(
                                 // top: 1,
                                 alignment: Alignment(
                                     0, -size(context).height * 0.00081),
                                 child: Padding(
-                                    padding: EdgeInsets.all(20),
+                                    padding: EdgeInsets.all(20).copyWith(
+                                        top: size(context).height * 0.1),
                                     child: textField())),
                             book_items_map['books'].length == 0
-                                ? NothingYetWidget(
-                                    pageTitle: '',
-                                    pageHeader: "No Books Yet",
-                                    isFullPage: false,
-                                    pageContentText:
-                                        'Welcome to Brain world books you can buy books here with ease,\n'
-                                        'You can also sell your own books here\n at any price u want',
-                                    onClick: () async {
-                                      MyNavigate.navigatejustpush(
-                                          AddToBooks(), context);
-                                    },
+                                ? Padding(
+                                    padding: EdgeInsets.only(
+                                        top: size(context).height * 0.15),
+                                    child: NothingYetWidget(
+                                      pageTitle: '',
+                                      pageHeader: "No Books Yet",
+                                      isFullPage: false,
+                                      pageContentText:
+                                          'Welcome to Brain world books you can buy books here with ease,\n'
+                                          'You can also sell your own books here\n at any price u want',
+                                      onClick: () async {
+                                        MyNavigate.navigatejustpush(
+                                            AddToBooks(), context);
+                                      },
+                                    ),
                                   )
                                 : Padding(
                                     // alignment: Alignment(0, size(context).height * 0.00069),

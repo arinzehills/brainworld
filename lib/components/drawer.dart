@@ -5,16 +5,10 @@ import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/auth_screens/login.dart';
-import 'package:brainworld/pages/books_library/books_library.dart';
-import 'package:brainworld/pages/chats/chat.dart';
 import 'package:brainworld/pages/classroom/class_room_welcome.dart';
-import 'package:brainworld/pages/homepage.dart';
-import 'package:brainworld/pages/laboratory/laboratory.dart';
-import 'package:brainworld/pages/library/user_library.dart';
 import 'package:brainworld/pages/orders/orders.dart';
 import 'package:brainworld/pages/polls/polls.dart';
 import 'package:brainworld/pages/purchased/purchased.dart';
-import 'package:brainworld/pages/user/profile.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
@@ -152,7 +146,7 @@ class _MyDrawerState extends State<MyDrawer> {
         title: Center(
           child: GradientText(
             title ?? 'Library ',
-            style: TextStyle(fontSize: 25),
+            style: TextStyle(fontSize: 18),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,

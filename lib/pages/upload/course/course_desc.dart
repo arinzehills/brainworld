@@ -16,7 +16,7 @@ import 'package:brainworld/controllers/course_controller.dart';
 import 'package:brainworld/controllers/post_controller.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/chat_detail.dart';
-import 'package:brainworld/pages/chats/models/posts_model.dart';
+import 'package:brainworld/models/posts_model.dart';
 import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
@@ -153,23 +153,24 @@ class _CourseDescPageState extends State<CourseDescPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        widget.course.videoURL != null
-                            ? NetworkPlayerWidget(
-                                videoName: 'Course preview Video',
-                                videoUrl: UrlToReadable.videoUrlToReadableURL(
-                                    widget.course.videoURL!, '.mp4'),
-                              )
-                            : Container(
-                                width: double.infinity,
-                                height: size.height * 0.4,
-                                decoration: BoxDecoration(
-                                  // color: Colors.,
-                                  image: DecorationImage(
-                                    image: AssetImage(
-                                        "assets/images/uploads_blue.png"),
-                                    fit: BoxFit.scaleDown,
-                                  ),
-                                )),
+                        // widget.course.videoURL != null
+                        //     ? NetworkPlayerWidget(
+                        //         videoName: 'Course preview Video',
+                        //         videoUrl: UrlToReadable.videoUrlToReadableURL(
+                        //             widget.course.videoURL!, '.mp4'),
+                        //       )
+                        //     :
+                        Container(
+                            width: double.infinity,
+                            height: size.height * 0.4,
+                            decoration: BoxDecoration(
+                              // color: Colors.,
+                              image: DecorationImage(
+                                image: AssetImage(
+                                    "assets/images/uploads_blue.png"),
+                                fit: BoxFit.scaleDown,
+                              ),
+                            )),
                         Padding(
                           padding: const EdgeInsets.only(
                             left: 0.0,

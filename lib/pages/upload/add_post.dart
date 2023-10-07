@@ -8,7 +8,7 @@ import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
-import 'package:brainworld/pages/chats/models/posts_model.dart';
+import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/services/post_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -273,12 +273,11 @@ class _AddPostState extends State<AddPost> {
                                         title: title,
                                         caption: caption,
                                         image: image);
-                                    loadingStatus(context, 'uploading...');
+
                                     setState(() => loading = true);
                                     var res = await PostsService.addPost(post);
+
                                     var response = json.decode(res.body);
-                                    print('res.body');
-                                    print(res.body);
                                     if (response['success'] == true) {
                                       snackBar(BottomNavigation(), context,
                                           'Post added successfully');

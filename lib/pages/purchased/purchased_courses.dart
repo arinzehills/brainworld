@@ -5,7 +5,7 @@ import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
 import 'package:brainworld/constants/constant.dart';
-import 'package:brainworld/pages/chats/models/posts_model.dart';
+import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/services/order_service.dart';
 import 'package:flutter/material.dart';
 

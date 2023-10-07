@@ -1,9 +1,10 @@
+import 'package:brainworld/components/no_items_widget.dart';
 import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/controllers/chat_controller.dart';
 import 'package:brainworld/pages/chats/components/build_message_list.dart';
 import 'package:brainworld/pages/chats/components/chat_icon_gradient.dart';
-import 'package:brainworld/pages/chats/models/message.dart';
+import 'package:brainworld/models/message.dart';
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
@@ -63,14 +64,14 @@ class _ChatDetailState extends State<ChatDetail> {
         backgroundColor: Colors.white,
         flexibleSpace: SafeArea(
           child: Container(
-            padding: EdgeInsets.only(right: 3),
+            padding: EdgeInsets.only(right: 3, left: 3),
             child: Row(
               children: <Widget>[
-                IconButton(
-                  onPressed: () {
+                GestureDetector(
+                  onTap: () {
                     Navigator.pop(context);
                   },
-                  icon: Container(
+                  child: Container(
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
                         color: Color.fromARGB(105, 237, 235, 235)),
@@ -90,13 +91,28 @@ class _ChatDetailState extends State<ChatDetail> {
                     withGapBwText: true,
                     containerWidthRatio: 0.69,
                     skeltonWidth: 50),
-                Icon(IconlyBold.call, color: iconsColor),
+                GestureDetector(
+                    onTap: () => showDialog(
+                        context: context,
+                        barrierColor: Colors.white54,
+                        builder: (context) => NoItemsWidget(
+                              isComingSoon: true,
+                            )),
+                    child: Icon(IconlyBold.call, color: iconsColor)),
                 SizedBox(
-                  width: 10,
+                  width: 15,
                 ),
-                Icon(
-                  IconlyBold.video,
-                  color: iconsColor,
+                GestureDetector(
+                  onTap: () => showDialog(
+                      barrierColor: Colors.white54,
+                      context: context,
+                      builder: (context) => NoItemsWidget(
+                            isComingSoon: true,
+                          )),
+                  child: Icon(
+                    IconlyBold.video,
+                    color: iconsColor,
+                  ),
                 ),
                 SizedBox(
                   width: 10,
@@ -124,13 +140,26 @@ class _ChatDetailState extends State<ChatDetail> {
             child: Row(
               children: <Widget>[
                 ChatIconGradient(
-                  pressed: () {},
+                  pressed: () {
+                    showDialog(
+                        barrierColor: Colors.white54,
+                        context: context,
+                        builder: (context) => NoItemsWidget(
+                              isComingSoon: true,
+                            ));
+                  },
                   iconName: Icons.add,
                   bgColor: myblueGradientTransparent,
                 ),
                 IconButton(
                   onPressed: () {
-                    Navigator.pop(context);
+                    // Navigator.pop(context);
+                    showDialog(
+                        barrierColor: Colors.white54,
+                        context: context,
+                        builder: (context) => NoItemsWidget(
+                              isComingSoon: true,
+                            ));
                   },
                   icon: Icon(
                     IconlyBold.voice,
@@ -188,7 +217,7 @@ class _ChatDetailState extends State<ChatDetail> {
       //         .build());
 
       //   //Configure socket Transport
-      socket = io(generalUrl, <String, dynamic>{
+      socket = io(socketUrl, <String, dynamic>{
         'transports': ['websocket'],
         'autoConnect': false,
         'forceNew': true

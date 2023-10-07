@@ -7,7 +7,7 @@ import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/main.dart';
-import 'package:brainworld/pages/chats/models/order_info.dart';
+import 'package:brainworld/models/order_info.dart';
 import 'package:brainworld/services/cart_service.dart';
 import 'package:brainworld/services/order_service.dart';
 import 'package:flutter/material.dart';

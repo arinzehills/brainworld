@@ -5,7 +5,7 @@ import 'package:brainworld/components/nothing_yet_widget.dart';
 import 'package:brainworld/constants/api_utils_constants.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
-import 'package:brainworld/pages/chats/models/isnewuser_data_model.dart';
+import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:brainworld/pages/library/welcome/select_library.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
@@ -44,32 +44,33 @@ class _LibraryWelcomeState extends State<LibraryWelcome> {
 
     return Scaffold(
       drawer: MyDrawer(),
-      body: Column(
-        children: [
-          SizedBox(
-            height: size.height * 0.091,
+      body: SingleChildScrollView(
+        child: Center(
+          child: Column(
+            children: [
+              Text(
+                'Choose Library to Access',
+                style: TextStyle(color: Colors.black, fontSize: 22),
+              ),
+              Image.asset(
+                "assets/images/picture.png",
+                height: 240,
+              ),
+              MyButton(
+                placeHolder: 'Access',
+                height: 45,
+                isGradientButton: true,
+                isOval: true,
+                gradientColors: myOrangeGradientTransparent,
+                widthRatio: 0.70,
+                pressed: () async {
+                  // Get.to(StartNewClass());
+                  comingSoon(context);
+                },
+              ),
+            ],
           ),
-          Text(
-            'Choose Library to Access',
-            style: TextStyle(color: Colors.black, fontSize: 22),
-          ),
-          Image.asset(
-            "assets/images/picture.png",
-            height: 240,
-          ),
-          MyButton(
-            placeHolder: 'Access',
-            height: 55,
-            isGradientButton: true,
-            isOval: true,
-            gradientColors: myOrangeGradientTransparent,
-            widthRatio: 0.80,
-            pressed: () async {
-              // Get.to(StartNewClass());
-              comingSoon(context);
-            },
-          ),
-        ],
+        ),
       ),
     );
   }

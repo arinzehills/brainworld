@@ -5,7 +5,7 @@ import 'package:brainworld/components/nothing_yet_widget.dart';
 import 'package:brainworld/constants/api_utils_constants.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
-import 'package:brainworld/pages/chats/models/isnewuser_data_model.dart';
+import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:brainworld/pages/classroom/start_new_class.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';

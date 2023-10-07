@@ -12,7 +12,7 @@ class MyTextField extends StatefulWidget {
   Function()? onTap;
   Function(String)? onChanged;
   // final VoidCallback pressed;
-  IconButton? suffixIconButton;
+  Widget? suffixIconButton;
   Icon? prefixIcon;
   String? Function(String?)? validator;
   bool isNumberOnly;
@@ -58,7 +58,8 @@ class _MyTextFieldState extends State<MyTextField> {
   Widget build(BuildContext context) {
     return TextFormField(
       validator: widget.validator,
-      // autovalidate: widget.autovalidate!,
+      // style: TextStyle(height: 2),
+      // autovalidate: widget.autovalidate!s,
       initialValue: widget.initiaiValue,
       keyboardType: widget.keyboardType,
       inputFormatters: widget.isNumberOnly
@@ -70,7 +71,6 @@ class _MyTextFieldState extends State<MyTextField> {
       decoration: textFieldDecoration.copyWith(
         prefixIcon: widget.prefixIcon,
         suffixIcon: widget.suffixIconButton,
-
         // suffixIcon: ,
         hintText: widget.hintText,
       ),

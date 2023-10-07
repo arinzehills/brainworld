@@ -125,13 +125,13 @@ class _ChatListWidgetState extends State<ChatListWidget> {
               Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Text(
-                    widget.messageText!,
-                    style: TextStyle(
-                      fontSize: 13, color: myhomepageBlue,
-                      // fontWeight: widget.isMessageRead?FontWeight.bold:FontWeight.normal
-                    ),
-                  ),
+                  // Text(
+                  //   widget.messageText!,
+                  //   style: TextStyle(
+                  //     fontSize: 13, color: myhomepageBlue,
+                  //     // fontWeight: widget.isMessageRead?FontWeight.bold:FontWeight.normal
+                  //   ),
+                  // ),
                   Container(
                     height: 17,
                     width: 17,

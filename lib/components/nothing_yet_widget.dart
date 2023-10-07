@@ -31,7 +31,7 @@ class NothingYetWidget extends StatelessWidget {
         isFullPage
             ? NormalCurveContainer(
                 size: size,
-                height: size.height * 0.21,
+                height: size.height * 0.17,
                 showDrawer: false,
                 container_radius: 90,
                 widget: Padding(

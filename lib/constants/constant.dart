@@ -4,8 +4,8 @@ import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/controllers/post_controller.dart';
 import 'package:brainworld/models/user.dart';
-import 'package:brainworld/pages/chats/models/cart_model.dart';
-import 'package:brainworld/pages/chats/models/posts_model.dart';
+import 'package:brainworld/models/cart_model.dart';
+import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/pages/checkout/checkout.dart';
 import 'package:brainworld/pages/upload/course/course_desc.dart';
 import 'package:brainworld/pages/upload/course/model/course.dart';
@@ -17,8 +17,10 @@ import 'package:socket_io_client/socket_io_client.dart';
 
 final iconsColor = const Color(0xffC9C4C4);
 // final generalUrl = "http://10.0.2.2:3000";
-final generalUrl = "https://brainworld.onrender.com";
-// final generalUrl = "http://localhost:3000";
+final generalUrl = "https://brainworldinc.com/api";
+final socketUrl = "https://brainworldinc.com";
+// final socketUrl = "http://localhost:3000";
+// final generalUrl = "http://localhost:3000/api";
 // final generalUrl = "https://brainworld-api.cyclic.app";
 final textGreyColor = const Color(0xff4B4949);
 final transparentGrey = const Color(0xffC9C4C4);
@@ -42,10 +44,13 @@ final myOrangeGradientTransparent = [
   myhomepageOrange.withOpacity(0.59),
   myhomepageLightOrange.withOpacity(0.38)
 ];
+
 var textFieldDecoration = InputDecoration(
-  hintStyle: TextStyle(color: const Color(0xff626262)),
+  hintStyle: TextStyle(
+    color: const Color(0xff626262),
+  ),
   filled: true,
-  fillColor: const Color(0xfff7f7f7),
+  fillColor: Color.fromARGB(144, 170, 198, 255),
   focusedBorder: OutlineInputBorder(
     borderSide: BorderSide(color: Colors.white),
     borderRadius: BorderRadius.circular(10.0),
@@ -73,40 +78,6 @@ Size size(context) => MediaQuery.of(context).size;
 User user(context) => Provider.of<User>(context, listen: false);
 
 //for loading pop up
-
-Future loadingStatus(context, text) {
-  return showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      content: Container(
-        height: 127,
-        child: Center(
-            child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/images/girlwithpc.png',
-              height: 65,
-              width: 90,
-            ),
-            CircularProgressIndicator(
-              color: myhomepageBlue,
-            ),
-            SizedBox(
-              height: 7,
-            ),
-            Text(
-              'adding post...',
-              style: TextStyle(color: myhomepageBlue),
-            ),
-          ],
-        )),
-      ),
-    ),
-  );
-}
 
 //snackbar
 snackBar(page, context, text) {

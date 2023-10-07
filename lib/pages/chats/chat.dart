@@ -10,7 +10,7 @@ import 'package:brainworld/controllers/chat_controller.dart';
 import 'package:brainworld/controllers/chat_users_controller.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/components/chat_list_widget.dart';
-import 'package:brainworld/pages/chats/models/message.dart';
+import 'package:brainworld/models/message.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:provider/provider.dart';
@@ -111,7 +111,7 @@ class _ChatState extends State<Chat> {
       //   // 'forceNew': true
       // });
       socket = io(
-          generalUrl,
+          socketUrl,
           OptionBuilder().setTransports(['websocket']) // for Flutter or Dart VM
               .build());
       socket.connect();
@@ -217,11 +217,11 @@ class _ChatState extends State<Chat> {
                                           .chatUsers[index].full_name,
                                       messageText: chatUsersListController
                                           .chatUsers[index].email,
-                                      imageUrl: imgUrl[index],
+                                      // imageUrl: imgUrl[index],
                                       // time: users[index].createdAt,
-                                      isMessageRead: (index == 0 || index == 3)
-                                          ? true
-                                          : false,
+                                      // isMessageRead: (index == 0 || index == 3)
+                                      //     ? true
+                                      //     : false,
                                     );
                                   }
                                 },

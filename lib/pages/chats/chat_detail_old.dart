@@ -2,7 +2,7 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/controllers/chat_controller.dart';
 import 'package:brainworld/pages/chats/components/build_message_list.dart';
 import 'package:brainworld/pages/chats/components/chat_icon_gradient.dart';
-import 'package:brainworld/pages/chats/models/message.dart';
+import 'package:brainworld/models/message.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:iconly/iconly.dart';

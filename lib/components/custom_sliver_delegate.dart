@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/controllers/chat_users_controller.dart';
@@ -35,7 +37,8 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
     "assets/images/glory.png",
     "assets/images/GUC.jpeg",
     "assets/images/glory.png",
-    "assets/images/green native.png",
+    "assets/images/manwithpc.png",
+    "assets/images/manwithpc.png",
   ];
 
   @override
@@ -88,7 +91,14 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
                                 () => ListView.builder(
                                     scrollDirection: Axis.horizontal,
                                     itemCount: chatUsersListController!
-                                        .chatUsers.length,
+                                        .chatUsers
+                                        .sublist(
+                                            0,
+                                            min(
+                                                chatUsersListController!
+                                                    .chatUsers.length,
+                                                5))
+                                        .length,
                                     // shrinkWrap: true,
                                     //  padding: EdgeInsets.only(top: 10,bottom: 10),
                                     // physics: NeverScrollableScrollPhysics(),

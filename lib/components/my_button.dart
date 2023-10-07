@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 
 class MyButton extends StatelessWidget {
   String placeHolder;
@@ -55,9 +56,8 @@ class MyButton extends StatelessWidget {
         ),
         child: loadingState
             ? Center(
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                ),
+                child: Lottie.asset('assets/lottie/circleloader.json',
+                    height: 220, width: 220),
               )
             : Container(
                 constraints: const BoxConstraints(
@@ -71,7 +71,7 @@ class MyButton extends StatelessWidget {
                       placeHolder,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color: Colors.white, fontSize: fontSize ?? 23),
+                          color: Colors.white, fontSize: fontSize ?? 18),
                     ),
                     child ?? SizedBox(),
                   ],

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:brainworld/pages/chats/models/message.dart';
+import 'package:brainworld/models/message.dart';
 
 // import 'package:open_file/open_file.dart';
 

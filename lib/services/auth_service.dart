@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/pages/auth_screens/login.dart';
-import 'package:brainworld/pages/chats/models/isnewuser_data_model.dart';
+import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:brainworld/models/user.dart';
@@ -16,8 +16,8 @@ class AuthService {
   // final liverurl = 'https://brainworld-api.cyclic.app/';
   postData(data, apiUrl) async {
     print('dataup' + data.toString());
-
     var fullUrl = liverurl + apiUrl;
+    print(fullUrl);
     return await http.post(
       Uri.parse(fullUrl),
       body: jsonEncode(data),
@@ -41,8 +41,18 @@ class AuthService {
       'password': password,
     };
     var response = await AuthService().postData(data, 'login');
-
+    print(response.body);
     return setUserToStorage(response, true);
+  }
+
+  Future forgotPassword(email) async {
+    var data = {
+      'email': email,
+    };
+    var response = await AuthService().postData(data, 'forgetPassword');
+    // print(response.body.toString());
+    var body = json.decode(response.body);
+    return body;
   }
 
   logout() async {
@@ -80,11 +90,15 @@ class AuthService {
     return response;
   }
 
-  Future<User> getAUser(userId) async {
+  Future<User?> getAUser(userId) async {
+    if (userId == '') {
+      return null;
+    }
     var user = await AuthService().getuserFromStorage();
     var data = {'token': user.token, 'user_id': userId};
     var response = await AuthService().postData(data, 'getAUser');
     //var datar=jsonDecode(response);
+    print(response.body);
     var responseData = json.decode(response.body);
     var postMap = responseData['_id'];
 
