@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:brainworld/components/bottomnavigation.dart';
+import 'package:brainworld/services/polls_service.dart';
 import 'package:path/path.dart' as Path;
 import 'package:brainworld/components/my_button.dart';
 import 'package:brainworld/components/my_text_field.dart';
@@ -19,12 +21,16 @@ class AddPoll extends StatefulWidget {
 }
 
 class _AddPollState extends State<AddPoll> {
+  final _formKey = GlobalKey<FormState>();
   File? image;
   String imagename = '';
+  String question = '';
   List options = [
-    {'image': '', 'question': ''},
-    {'image': '', 'question': ''},
+    {'image': '', 'option': ''},
+    {'image': '', 'option': ''},
   ];
+
+  var error = '';
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -44,89 +50,115 @@ class _AddPollState extends State<AddPoll> {
           Constants.topMargin(30),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15.0),
-            child: Column(
-              children: [
-                MyTextField(
-                  hintText: 'Enter Your Question',
-                ),
-                Constants.topMargin(10),
-                ListView.builder(
-                  itemCount: options.length,
-                  shrinkWrap: true,
-                  itemBuilder: (context, index) {
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 8.0),
-                      child: Row(
-                        // direction: Axis.horizontal,
-                        children: [
-                          // IconButton(
-                          //     icon: RadiantGradientMask(
-                          //       child: Icon(
-                          //         IconlyBold.image,
-                          //         color: myhomepageLightBlue,
-                          //         size: 29.83,
-                          //       ),
-                          //     ),
-                          //     onPressed: selectImage),
-                          Expanded(
-                            child: SizedBox(
-                              width: 10,
-                              // height: 80,
-                              child: TextField(
-                                // controller: options[index],
-                                decoration: InputDecoration(
-                                    labelText: 'Choice ${index + 1}',
-                                    border: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(10)),
-                                    suffixIcon: Container(
-                                      width: 60,
-                                      height: 60,
-                                      decoration: index < 2
-                                          ? null
-                                          : BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(5),
-                                              gradient: LinearGradient(
-                                                  colors: myblueGradient)),
-                                      child: IconButton(
-                                          onPressed: () {
-                                            setState(
-                                                () => {options.remove('')});
-                                          },
-                                          icon: Icon(
-                                            Icons.remove,
-                                            color: Colors.white,
-                                          )),
-                                    )),
-                              ),
-                            ),
-                          ),
-                          if (options.length - 1 == index && options.length < 4)
-                            IconButton(
-                              icon: RadiantGradientMask(
-                                child: Icon(
-                                  IconlyBold.plus,
-                                  color: Colors.white,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  MyTextField(
+                    hintText: 'Enter Your Question',
+                    value: question,
+                    validator: (val) => val!.isEmpty ? 'Required' : null,
+                    onChanged: (val) => setState(() => question = val),
+                  ),
+                  Constants.topMargin(10),
+                  ListView.builder(
+                    itemCount: options.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          // direction: Axis.horizontal,
+                          children: [
+                            // IconButton(
+                            //     icon: RadiantGradientMask(
+                            //       child: Icon(
+                            //         IconlyBold.image,
+                            //         color: myhomepageLightBlue,
+                            //         size: 29.83,
+                            //       ),
+                            //     ),
+                            //     onPressed: selectImage),
+                            Expanded(
+                              child: SizedBox(
+                                width: 10,
+                                // height: 80,
+                                child: TextFormField(
+                                  // controller: options[index],
+                                  validator: (val) => val!.isEmpty
+                                      ? 'Please Input an option'
+                                      : null,
+                                  onChanged: (val) => setState(
+                                      () => options[index]['option'] = val),
+                                  decoration: InputDecoration(
+                                      labelText: 'Choice ${index + 1}',
+                                      border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(10)),
+                                      suffixIcon: Container(
+                                        width: 60,
+                                        height: 60,
+                                        decoration: index < 2
+                                            ? null
+                                            : BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
+                                                gradient: LinearGradient(
+                                                    colors: myblueGradient)),
+                                        child: IconButton(
+                                            onPressed: () {
+                                              setState(
+                                                  () => {options.remove('')});
+                                            },
+                                            icon: Icon(
+                                              Icons.remove,
+                                              color: Colors.white,
+                                            )),
+                                      )),
                                 ),
                               ),
-                              onPressed: () {
-                                setState(() => {options.add('')});
-                              },
-                            )
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                MyButton(
-                    placeHolder: 'Post Poll',
-                    isGradientButton: true,
-                    widthRatio: 0.6,
-                    isOval: true,
-                    gradientColors: myOrangeGradientTransparent,
-                    pressed: () => {})
-              ],
+                            ),
+                            if (options.length - 1 == index &&
+                                options.length < 4)
+                              IconButton(
+                                icon: RadiantGradientMask(
+                                  child: Icon(
+                                    IconlyBold.plus,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  setState(() => {options.add('')});
+                                },
+                              )
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  MyButton(
+                      placeHolder: 'Post Poll',
+                      isGradientButton: true,
+                      widthRatio: 0.6,
+                      isOval: true,
+                      gradientColors: myOrangeGradientTransparent,
+                      pressed: () async {
+                        if (_formKey.currentState!.validate()) {
+                          var response =
+                              await PollService().addPoll(question, options);
+                          print('response at add poll');
+                          print(response);
+                          if (response['success'] == true) {
+                            Navigator.pop(context);
+                            snackBar(BottomNavigation(), context,
+                                'Logged in successfully');
+                          } else {
+                            setState(() => error = response['message']);
+                          }
+                        }
+                      })
+                ],
+              ),
             ),
           ),
         ],

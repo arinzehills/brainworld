@@ -28,6 +28,7 @@ class BooksLibrary extends StatefulWidget {
 
 class _BooksLibraryState extends State<BooksLibrary> {
   bool loading = false;
+  var user;
   late IsNewUserModel userInfoData;
   late Future books_data;
   int categoryLength = 0;
@@ -42,10 +43,12 @@ class _BooksLibraryState extends State<BooksLibrary> {
   }
 
   _getUserRegInfo() async {
+    var userValue = await AuthService().getuserFromStorage();
     var userInfo = await getUserRegInfo();
     if (this.mounted) {
       setState(() {
         userInfoData = IsNewUserModel.fromJson(userInfo);
+        user = userValue;
       });
     }
   }
@@ -69,7 +72,6 @@ class _BooksLibraryState extends State<BooksLibrary> {
 
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
     print('userInfoData');
     // print(userInfoData?.bookLib);
     return Scaffold(

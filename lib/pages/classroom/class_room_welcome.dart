@@ -10,7 +10,6 @@ import 'package:brainworld/pages/classroom/start_new_class.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:provider/provider.dart';
 
 import 'join_class.dart';
 
@@ -26,6 +25,7 @@ class ClassRoomWelcome extends StatefulWidget {
 class _ClassRoomWelcomeState extends State<ClassRoomWelcome> {
   late IsNewUserModel userInfoData;
   bool showIntroPage = true;
+  var user;
   @override
   void initState() {
     super.initState();
@@ -36,8 +36,10 @@ class _ClassRoomWelcomeState extends State<ClassRoomWelcome> {
 
   _getUserRegInfo() async {
     var userInfo = await getUserRegInfo();
+    var userValue = await AuthService().getuserFromStorage();
     if (this.mounted) {
       setState(() {
+        user = userValue;
         userInfoData = IsNewUserModel.fromJson(userInfo);
       });
     }
@@ -46,7 +48,6 @@ class _ClassRoomWelcomeState extends State<ClassRoomWelcome> {
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
-    final user = Provider.of<User>(context);
 
     return Scaffold(
       drawer: MyDrawer(),
@@ -54,7 +55,7 @@ class _ClassRoomWelcomeState extends State<ClassRoomWelcome> {
           ? NothingYetWidget(
               pageTitle: 'WELCOME TO BRAINWORLD LECTURE THEATRE',
               pageHeader: "CLASS ROOM",
-              imageURL: 'manwithpc.png',
+              imageURL: 'student.png',
               pageContentText:
                   'Welcome to Brain world class room you can fix \n'
                   'class dicussions,lectures,virtual meetings, group discussion and conferences here.\n',

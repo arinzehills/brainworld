@@ -21,6 +21,7 @@ class Library extends StatefulWidget {
 
 class _LibraryState extends State<Library> {
   late IsNewUserModel userInfoData;
+  var user;
   bool showIntroPage = true;
 
   bool loading = true; //i.e show d intro page
@@ -32,17 +33,17 @@ class _LibraryState extends State<Library> {
 
   _getUserRegInfo() async {
     var userInfo = await getUserRegInfo();
+    var userValue = await AuthService().getuserFromStorage();
 
     setState(() {
+      user = userValue;
       userInfoData = IsNewUserModel.fromJson(userInfo);
+      loading = false;
     });
-    setState(() => {loading = false});
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
-
     return loading
         ? Loading()
         : (showIntroPage && userInfoData.library == true)

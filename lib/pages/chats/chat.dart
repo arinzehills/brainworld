@@ -11,6 +11,7 @@ import 'package:brainworld/controllers/chat_users_controller.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/components/chat_list_widget.dart';
 import 'package:brainworld/models/message.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:provider/provider.dart';
@@ -70,29 +71,37 @@ class Chat extends StatefulWidget {
 
 class _ChatState extends State<Chat> {
   late Socket socket;
+  var user;
   ChatUsersController chatUsersListController = ChatUsersController();
 
   // List<User> users = [];
   @override
   void initState() {
     super.initState();
+    getUserFromStorage();
     socketServer();
     socket.emit('_getUsers', {'senderEmail': 'arinzehill@gmail.com'});
     socket.on('_allUsers', (allUsers) {
       // print(allUsers);
 
-      for (var user in allUsers) {
+      for (var userFrom in allUsers) {
         // users.add(_users);
         if (this.mounted) {
-          if (user['email'] !=
-              Provider.of<User>(context, listen: false).email) {
+          if (userFrom['email'] != user.email) {
             setState(() {
-              chatUsersListController.chatUsers.add(User.fromJson(user));
+              chatUsersListController.chatUsers.add(User.fromJson(userFrom));
             });
           }
         }
       }
       // socket.close();
+    });
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
     });
   }
 

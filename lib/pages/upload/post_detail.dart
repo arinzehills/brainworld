@@ -4,9 +4,9 @@ import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/models/posts_model.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
-import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
 class PostDetail extends StatefulWidget {
@@ -20,10 +20,23 @@ class PostDetail extends StatefulWidget {
 }
 
 class _PostDetailState extends State<PostDetail> {
+  var user;
+  @override
+  void initState() {
+    // TODO: implement initState
+    getUserFromStorage();
+    super.initState();
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(

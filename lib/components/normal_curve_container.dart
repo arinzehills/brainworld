@@ -11,12 +11,14 @@ class NormalCurveContainer extends StatelessWidget {
   String? searchHint;
   double? container_radius;
   bool showDrawer;
+  List<Color>? gradientColors;
   final double height;
   NormalCurveContainer({
     Key? key,
     required this.size,
     this.pagetitle,
     this.widget,
+    this.gradientColors,
     this.showDrawer = false,
     this.searchHint,
     this.container_radius,
@@ -37,7 +39,7 @@ class NormalCurveContainer extends StatelessWidget {
           gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: myblueGradient)),
+              colors: gradientColors ?? myblueGradient)),
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.start,

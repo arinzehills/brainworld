@@ -40,7 +40,6 @@ class _LibraryWelcomeState extends State<LibraryWelcome> {
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
-    final user = Provider.of<User>(context);
 
     return Scaffold(
       drawer: MyDrawer(),

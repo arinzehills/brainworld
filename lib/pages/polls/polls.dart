@@ -9,6 +9,7 @@ import 'package:brainworld/models/polls_model.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/chat.dart';
 import 'package:brainworld/pages/polls/add_poll.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
@@ -23,12 +24,14 @@ class Polls extends StatefulWidget {
 
 class _PollsState extends State<Polls> {
   late Socket socket;
+  var user;
   List<PollsModel> polls = [];
   PollsController pollsListController = PollsController();
 
   @override
   void initState() {
     super.initState();
+    getUserFromStorage();
     socketServer();
     socket.emit('pollReaction', {
       'pollReaction': {'reactionType': 'none'}
@@ -43,6 +46,13 @@ class _PollsState extends State<Polls> {
         }
       }
       // socket.close();
+    });
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
     });
   }
 
@@ -82,7 +92,7 @@ class _PollsState extends State<Polls> {
       'pollReaction': {
         'reactionType': 'vote',
         // 'option': option,
-        'user_id': poll.user_id,
+        'user_id': user.id,
         'poll_id': poll.id,
       }
     }); //sends data to back
@@ -132,6 +142,8 @@ class _PollsState extends State<Polls> {
   }
 
   Widget buildPoll(PollsModel poll) {
+    print('poll.user_id');
+    print(poll.user_id);
     return Column(
       children: [
         Padding(
@@ -162,9 +174,7 @@ class _PollsState extends State<Polls> {
           alignment: Alignment(-1, 0),
           child: ProfileUserWidget(
             userId: poll.user_id,
-            isUserSubtitle: true,
-            comment: 'course.title',
-            subTitle: 'course.postedOn',
+            subTitle: poll.createAt,
           ),
         )
       ],
@@ -177,7 +187,9 @@ class _PollsState extends State<Polls> {
     return ListView.builder(
       itemCount: poll.options.length,
       itemBuilder: (context, index) {
-        bool hasVoted = poll.options[index].votes.contains(user(context).id);
+        bool hasVoted = poll.options[index].votes.contains(user.id);
+        print('voted At');
+        print(poll);
         return GestureDetector(
           onTap: () {
             votePoll(poll, poll.options[index]);

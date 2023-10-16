@@ -53,7 +53,6 @@ class _UserLibraryState extends State<UserLibrary> {
 
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
     final GlobalKey<ScaffoldState> _scaffoldKey =
         new GlobalKey<ScaffoldState>();
 

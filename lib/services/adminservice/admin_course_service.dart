@@ -6,7 +6,7 @@ class AdminCourseService {
   Future<List> getAllPosts() async {
     var user = await AuthService().getuserFromStorage();
     var data = {
-      'token': user.token,
+      'token': user!.token,
     };
     var response = await AuthService().postData(data, 'admin/getCategories');
     var responseData = json.decode(response.body);

@@ -1,9 +1,12 @@
+import 'package:flutter/material.dart';
+
 class User {
   // final String role;
 
   final String id;
   final String full_name;
   final String email;
+  final String address;
   final String? phone;
   final String? profilePicture;
   final String? password;
@@ -13,6 +16,7 @@ class User {
     required this.id,
     required this.full_name,
     required this.email,
+    required this.address,
     this.phone,
     this.profilePicture,
     this.password,
@@ -24,6 +28,7 @@ class User {
         profilePicture: json['profilePicture'],
         email: json['email'],
         phone: json['phone'],
+        address: json['address'],
         token: json['token'],
       );
   Map<String, Object?> toJson() => {

@@ -6,6 +6,7 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/auth_screens/login.dart';
 import 'package:brainworld/pages/classroom/class_room_welcome.dart';
+import 'package:brainworld/pages/examinations/examinations.dart';
 import 'package:brainworld/pages/orders/orders.dart';
 import 'package:brainworld/pages/polls/polls.dart';
 import 'package:brainworld/pages/purchased/purchased.dart';
@@ -29,14 +30,28 @@ class MyDrawer extends StatefulWidget {
 }
 
 class _MyDrawerState extends State<MyDrawer> {
+  var user;
   int _selectedIndex = 0;
   _onSelected(int index) {
     setState(() => _selectedIndex = index);
   }
 
   @override
+  void initState() {
+    // TODO: implement initState
+    getUserFromStorage();
+    super.initState();
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
     //  var myred=Color(MyApp().myred);
     return Drawer(
       shape: const RoundedRectangleBorder(
@@ -65,7 +80,7 @@ class _MyDrawerState extends State<MyDrawer> {
                     child: Wrap(
                       children: [
                         Text(
-                          user.full_name,
+                          user!.full_name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -108,6 +123,12 @@ class _MyDrawerState extends State<MyDrawer> {
               title: 'Class room',
               isCustomRouting: false,
               route: ClassRoomWelcome()),
+          buildMenuItem(
+              context: context,
+              index: 6,
+              title: 'Examinations',
+              isCustomRouting: false,
+              route: Examinations()),
           buildMenuItem(
               context: context,
               index: 8,

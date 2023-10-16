@@ -26,25 +26,20 @@ class EditProfile extends StatefulWidget {
 }
 
 class _EditProfileState extends State<EditProfile> {
-  var userData;
+  var user;
 
   File? avatarImageFile;
 
   @override
   void initState() {
-    _getUserInfo();
+    getUserFromStorage();
     super.initState();
-    // var index = widget.index;
   }
 
-  void _getUserInfo() async {
-    SharedPreferences localStorage = await SharedPreferences.getInstance();
-
-    var userJson = localStorage.getString('user');
-    print(userJson);
-    var user = json.decode(userJson!);
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
     setState(() {
-      userData = user;
+      user = userValue;
     });
   }
 
@@ -62,17 +57,17 @@ class _EditProfileState extends State<EditProfile> {
       }
     }
 
-    return userData == null
+    return user == null
         ? Loading()
         : StreamBuilder(
             stream: null,
             builder: (context, snapshot) {
               // if(snapshot.hasData){
               // UserDetail? userData= snapshot.data ;
-              String name = userData['full_name'] ?? 'no name';
-              String address = userData['address'] ?? 'no address yet';
-              String phone = userData['phone'] ?? 'no phone no added';
-              String email = userData['email'] ?? 'Your email';
+              String name = user.full_name ?? 'no name';
+              String address = user.address ?? 'no address yet';
+              String phone = user.phone ?? 'no phone no added';
+              String email = user.email ?? 'Your email';
 
               List<UserWidget> title = [
                 UserWidget(
@@ -109,7 +104,7 @@ class _EditProfileState extends State<EditProfile> {
                                 padding: const EdgeInsets.only(top: 18.0),
                                 child: Center(
                                   child: Text(
-                                    userData['full_name'],
+                                    user.full_name,
                                     style: TextStyle(
                                         color: Colors.white, fontSize: 30),
                                   ),
@@ -169,7 +164,7 @@ class _EditProfileState extends State<EditProfile> {
                               // onTap: () => MyNavigate.navigatejustpush(FullPhotoPage(url: url), context),
                               child: avatarImageFile == null
                                   ? MyNetworkImage(
-                                      imgUrl: userData['profilePicture'],
+                                      imgUrl: user.profilePicture,
                                     )
                                   : ClipRRect(
                                       //if user pick a file show this

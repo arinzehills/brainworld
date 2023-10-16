@@ -4,6 +4,7 @@ import 'package:brainworld/components/bottomnavcomponents/bottomnavcomponents.da
 import 'package:brainworld/components/comment_fieldbox.dart';
 import 'package:brainworld/components/my_cachednetwork_image.dart';
 import 'package:brainworld/components/profile_user_widget.dart';
+import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/controllers/post_controller.dart';
 import 'package:brainworld/models/user.dart';
@@ -12,12 +13,11 @@ import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/pages/homepage/components/reactionicon.dart';
 import 'package:brainworld/pages/upload/course/model/course.dart';
 import 'package:brainworld/pages/upload/post_detail.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/services/cart_service.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
-import 'package:iconly/iconly.dart';
-import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
 class CoursesTile extends StatefulWidget {
@@ -43,120 +43,136 @@ class CoursesTile extends StatefulWidget {
 }
 
 class _CoursesTileState extends State<CoursesTile> {
+  var user;
   final _controller = TextEditingController();
   final cartController = Get.put(CartService());
 
   String comment = '';
 
   bool showCommentBox = false;
-  @override
-  Widget build(BuildContext context) {
-    print(comment);
-    final user = Provider.of<User>(context);
-    int commentlength = widget.post.comments!.length;
 
-    return Container(
-      padding: EdgeInsets.only(right: 5, left: 5),
-      margin: EdgeInsets.only(bottom: 15),
-      decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  ProfileUserWidget(
-                    userId: widget.post.user_id!,
-                    // comment: 'Brain World',
-                    containerWidthRatio: 0.79,
-                    imageUrl: widget.post.imageUrl,
-                    imageHeight: 60,
-                    imageWidth: 60,
-                    subTitle: widget.post.postedOn,
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  ReactionIcon(
-                      onClick: () {},
-                      iconUrl: widget.post.postType == 'course'
-                          ? 'assets/svg/gragicon.svg'
-                          : 'assets/svg/posticon.svg'),
-                  IconButton(
-                      onPressed: () {
-                        print(widget.post.videoUrls);
-                        widget.post.postType == 'course'
-                            ? seeDetailsModalBottomSheet(
-                                context: context,
-                                socket: widget.socket,
-                                postsController: widget.postsController!,
-                                courseIndex: widget.courseIndex,
-                                cartController: cartController)
-                            : Fluttertoast.showToast(
-                                gravity: ToastGravity.TOP,
-                                msg: "Not a course",
-                                backgroundColor: myhomepageBlue,
-                                textColor: Colors.white,
-                                fontSize: 16.0);
-                      },
-                      icon: Icon(
-                        Icons.more_vert_sharp,
-                        size: 25,
-                        color: Color.fromARGB(255, 45, 45, 45),
-                      )),
-                ],
-              ),
-            ],
-          ),
-          widget.post.imageUrl != null
-              ? Center(
-                  child: MyCachedNetworkImage(
-                    imgUrl: widget.post.imageUrl!,
-                    height: 130,
-                    width: 120,
-                  ),
-                )
-              : Image.asset(
-                  'assets/images/womanwithlaptop.jpeg',
-                  height: 120,
-                  width: 600,
-                ),
-          Container(
-            height: 20,
-            child: Text(
-              widget.post.title!.toUpperCase(),
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 32,
-            width: size(context).width * 0.96,
-            child: Text(
-              widget.post.caption ?? '',
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: textGreyColor, fontSize: 13),
-            ),
-          ),
-          reactionRow(user, commentlength),
-          widget.isCommentDetail
-              ? (showCommentBox ? SizedBox() : SizedBox())
-              : showCommentBox
-                  ? commentBox(commentlength, user)
-                  : SizedBox()
-        ],
-      ),
-    );
+  @override
+  void initState() {
+    // TODO: implement initState
+    getUserFromStorage();
+    super.initState();
   }
 
-  commentBox(int commentlength, User user) {
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    int commentlength = widget.post.comments!.length;
+
+    return user == null
+        ? loadingSkeleton()
+        : Container(
+            padding: EdgeInsets.only(right: 5, left: 5),
+            margin: EdgeInsets.only(bottom: 15),
+            decoration: BoxDecoration(
+                color: Colors.white, borderRadius: BorderRadius.circular(16)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        ProfileUserWidget(
+                          userId: widget.post.user_id!,
+                          // comment: 'Brain World',
+                          containerWidthRatio: 0.79,
+                          imageUrl: widget.post.imageUrl,
+                          imageHeight: 60,
+                          imageWidth: 60,
+                          subTitle: widget.post.postedOn,
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        ReactionIcon(
+                            onClick: () {},
+                            iconUrl: widget.post.postType == 'course'
+                                ? 'assets/svg/gragicon.svg'
+                                : 'assets/svg/posticon.svg'),
+                        IconButton(
+                            onPressed: () {
+                              print(widget.post.videoUrls);
+                              widget.post.postType == 'course'
+                                  ? seeDetailsModalBottomSheet(
+                                      context: context,
+                                      socket: widget.socket,
+                                      postsController: widget.postsController!,
+                                      courseIndex: widget.courseIndex,
+                                      cartController: cartController)
+                                  : Fluttertoast.showToast(
+                                      gravity: ToastGravity.TOP,
+                                      msg: "Not a course",
+                                      backgroundColor: myhomepageBlue,
+                                      textColor: Colors.white,
+                                      fontSize: 16.0);
+                            },
+                            icon: Icon(
+                              Icons.more_vert_sharp,
+                              size: 25,
+                              color: Color.fromARGB(255, 45, 45, 45),
+                            )),
+                      ],
+                    ),
+                  ],
+                ),
+                widget.post.imageUrl != null
+                    ? Center(
+                        child: MyCachedNetworkImage(
+                          imgUrl: widget.post.imageUrl!,
+                          height: 130,
+                          width: 120,
+                        ),
+                      )
+                    : Image.asset(
+                        'assets/images/womanwithlaptop.jpeg',
+                        height: 120,
+                        width: 600,
+                      ),
+                Container(
+                  height: 20,
+                  child: Text(
+                    widget.post.title!.toUpperCase(),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  height: 32,
+                  width: size(context).width * 0.96,
+                  child: Text(
+                    widget.post.caption ?? '',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: textGreyColor, fontSize: 13),
+                  ),
+                ),
+                reactionRow(user!, commentlength),
+                widget.isCommentDetail
+                    ? (showCommentBox ? SizedBox() : SizedBox())
+                    : showCommentBox
+                        ? commentBox(commentlength)
+                        : SizedBox()
+              ],
+            ),
+          );
+  }
+
+  commentBox(int commentlength) {
     return Container(
       padding: EdgeInsets.only(top: 10),
       child: Column(
@@ -271,4 +287,43 @@ class _CoursesTileState extends State<CoursesTile> {
     });
     _controller.clear(); //clears the text in the text field
   }
+
+  Widget loadingSkeleton() => Container(
+        height: 260,
+        margin: EdgeInsets.only(bottom: 10, top: 10),
+        width: double.infinity,
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+                colors: mysocialblueGradient, begin: Alignment.topCenter)),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Skeleton(
+                  width: 70,
+                  height: 70,
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Skeleton(
+                      width: size(context).width * 0.5,
+                      height: 20,
+                    ),
+                    Skeleton(
+                      width: size(context).width * 0.3,
+                      height: 20,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            Skeleton(
+              width: size(context).width * 0.95,
+              height: size(context).width * 0.4,
+            ),
+          ],
+        ),
+      );
 }

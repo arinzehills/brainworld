@@ -2,6 +2,7 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/components/chat_icon_gradient.dart';
 import 'package:brainworld/models/posts_model.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 import 'package:provider/provider.dart';
@@ -28,10 +29,23 @@ class _CommentFieldBoxState extends State<CommentFieldBox> {
 
   String comment = '';
 
+  var user;
+  @override
+  void initState() {
+    // TODO: implement initState
+    getUserFromStorage();
+    super.initState();
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
-
     return Container(
       padding: EdgeInsets.only(left: 10, bottom: 10, top: 10),
       color: widget.isCommentDetail ? Color.fromARGB(255, 233, 238, 251) : null,

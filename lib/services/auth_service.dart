@@ -1,19 +1,27 @@
 import 'dart:convert';
 import 'dart:io';
-
-import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
-import 'package:brainworld/pages/auth_screens/login.dart';
 import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:brainworld/models/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class AuthService {
+class AuthService extends ChangeNotifier {
+  User? _user;
+
+  User? get user => _user;
+
+  AuthService() {
+    // Initialize AuthService by loading user from local storage
+    init();
+  }
+  Future<void> init() async {
+    _user = await getuserFromStorage();
+    notifyListeners();
+  }
+
   final liverurl = '$generalUrl/';
-  // final liverurl = 'http://10.0.2.2:3000/';
-  // final liverurl = 'https://brainworld-api.cyclic.app/';
   postData(data, apiUrl) async {
     print('dataup' + data.toString());
     var fullUrl = liverurl + apiUrl;
@@ -42,6 +50,7 @@ class AuthService {
     };
     var response = await AuthService().postData(data, 'login');
     print(response.body);
+
     return setUserToStorage(response, true);
   }
 
@@ -59,6 +68,9 @@ class AuthService {
     var response = {"success": true, "message": "success achived"};
     SharedPreferences localStorage = await SharedPreferences.getInstance();
     localStorage.remove('user');
+    _user = null;
+    notifyListeners();
+
     // MyNavigate.navigatepushuntil(Login(), context);
 
     return response;
@@ -81,7 +93,7 @@ class AuthService {
       'image',
       profilePic.path,
     );
-    request.headers['x-access-token'] = user.token!;
+    request.headers['x-access-token'] = user!.token!;
     request.files.add(filemultipart);
     var streamedResponse = await request.send();
     var response = await http.Response.fromStream(streamedResponse);
@@ -95,7 +107,7 @@ class AuthService {
       return null;
     }
     var user = await AuthService().getuserFromStorage();
-    var data = {'token': user.token, 'user_id': userId};
+    var data = {'token': user!.token, 'user_id': userId};
     var response = await AuthService().postData(data, 'getAUser');
     //var datar=jsonDecode(response);
     print(response.body);
@@ -133,11 +145,12 @@ class AuthService {
     var body = json.decode(response.body);
     if (body['success'] == true) {
       SharedPreferences localStorage = await SharedPreferences.getInstance();
-      localStorage.setString('user', json.encode(body['user']));
+      await localStorage.setString('user', json.encode(body['user']));
       if (newUser == true) {
         localStorage.setString(
             'isNewUserData', json.encode(isNewUser(user: body['user'])));
       }
+
       return {
         "success": true,
         "message": body['message'],
@@ -162,18 +175,23 @@ class AuthService {
     return userData;
   }
 
-  Future<User> getuserFromStorage() async {
+  Future<User?> getuserFromStorage() async {
     //provider will use this one
     SharedPreferences localStorage = await SharedPreferences.getInstance();
 
     var userString = localStorage.getString('user');
 
-    // if (userString == null) return User(id: id, full_name: full_name, email: email);
-    // print(userJson);
-    var userJson = json.decode(userString!);
-    // print(user['_id']);
-    // User user = json.decode(userJson!);
+    if (userString == null) {
+      return null;
+    }
+    var userJson = json.decode(userString);
     User user = User.fromJson(userJson);
+    print('userJson run');
+    var userHere = User.fromJson(userJson);
+    print(userHere.email);
+    _user = userHere;
+    print(_user!.email);
+    notifyListeners();
     return user;
   }
 

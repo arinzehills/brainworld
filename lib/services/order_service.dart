@@ -11,7 +11,7 @@ class OrderService {
     var user = await AuthService().getuserFromStorage();
 
     var response = await AuthService()
-        .postData({"token": user.token}, 'payment/getUserOrders');
+        .postData({"token": user!.token}, 'payment/getUserOrders');
     var responseData = json.decode(response.body);
     var postMap = responseData['books'];
     // print('responseData');

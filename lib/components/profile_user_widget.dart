@@ -60,7 +60,6 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
     setState(() => {loading = true});
     Future.delayed(const Duration(seconds: 4));
     var value = await AuthService().getAUser(widget.userId);
-
     setState(() => user = value);
     setState(() => {loading = false});
   }

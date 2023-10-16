@@ -19,7 +19,7 @@ class PostsService {
   Future<List<PostsModel>> getAllPosts() async {
     var user = await AuthService().getuserFromStorage();
     var data = {
-      'token': user.token,
+      'token': user!.token,
     };
     var response = await AuthService().postData(data, 'post/getAllPost');
     //var datar=jsonDecode(response);
@@ -43,7 +43,7 @@ class PostsService {
   static addPost(PostsModel post) async {
     var user = await AuthService().getuserFromStorage();
     var data = {
-      'token': user.token,
+      'token': user!.token,
       'caption': post.caption,
       'title': post.title,
     };
@@ -59,7 +59,7 @@ class PostsService {
     }
     request.fields['title'] = post.title!;
     request.fields['caption'] = post.caption!;
-    request.headers['x-access-token'] = user.token!;
+    request.headers['x-access-token'] = user!.token!;
     request.fields['postedOn'] = DateTime.now().toString();
     // request.fields['postedOn'] = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day - 1).toString();
 

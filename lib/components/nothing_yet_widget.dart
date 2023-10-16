@@ -35,7 +35,7 @@ class NothingYetWidget extends StatelessWidget {
                 showDrawer: false,
                 container_radius: 90,
                 widget: Padding(
-                  padding: const EdgeInsets.only(top: 0.0),
+                  padding: const EdgeInsets.only(top: 10.0),
                   child: Center(
                     child: Column(
                       children: [

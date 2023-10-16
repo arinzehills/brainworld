@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:path/path.dart' as Path;
 
 import 'package:brainworld/components/bottomnavigation.dart';
@@ -13,7 +14,7 @@ import 'package:brainworld/services/post_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
-import 'package:provider/provider.dart';
+
 // import 'package:share/share.dart';
 
 class AddPost extends StatefulWidget {
@@ -38,6 +39,20 @@ class _AddPostState extends State<AddPost> {
   File? image;
   String imagename = '';
   bool loading = false;
+  var user;
+
+  @override
+  void initState() {
+    getUserFromStorage();
+    super.initState();
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
+    });
+  }
 
   Future popUp(uid, docid) {
     int count = 0;
@@ -134,8 +149,6 @@ class _AddPostState extends State<AddPost> {
 
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
-
     return Scaffold(
         appBar: AppBar(
           leading: IconButton(

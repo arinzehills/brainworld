@@ -91,11 +91,17 @@ class Constants {
       showDialog(
         barrierColor: Colors.white70,
         context: context,
-        builder: (context) => Loading(),
+        builder: (context) => Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Loading()),
       );
     } else {
       Text(
           "`Ooops! It seems you're not connected to the internet. Kindly confirm that you are connected to an active internet connection and try again. Thank you.`");
     }
   }
+
+  static final myBoxDecoration =
+      BoxDecoration(gradient: LinearGradient(colors: myOrangeGradient));
 }

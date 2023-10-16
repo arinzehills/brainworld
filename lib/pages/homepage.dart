@@ -9,6 +9,7 @@ import 'package:brainworld/controllers/post_controller.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/pages/upload/post_detail.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
@@ -91,6 +92,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     // print('users');
+
     // print(chatUsersListController.allPost.length);
     return Scaffold(
       drawer: MyDrawer(),

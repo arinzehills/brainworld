@@ -55,7 +55,7 @@ class CourseService {
     request.fields['caption'] = course.description!;
     request.fields['price'] = course.price;
     request.fields['category'] = course.category!;
-    request.headers['x-access-token'] = user.token!;
+    request.headers['x-access-token'] = user!.token!;
     request.fields['postedOn'] = DateTime.now().toString();
 
     var streamedResponse = await request.send();

@@ -9,6 +9,7 @@ import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/pages/checkout/checkout.dart';
 import 'package:brainworld/pages/upload/course/course_desc.dart';
 import 'package:brainworld/pages/upload/course/model/course.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
@@ -17,13 +18,14 @@ import 'package:socket_io_client/socket_io_client.dart';
 
 final iconsColor = const Color(0xffC9C4C4);
 // final generalUrl = "http://10.0.2.2:3000";
-final generalUrl = "https://brainworldinc.com/api";
-final socketUrl = "https://brainworldinc.com";
-// final socketUrl = "http://localhost:3000";
-// final generalUrl = "http://localhost:3000/api";
+// final generalUrl = "https://brainworldinc.com/api";
+// final socketUrl = "https://brainworldinc.com";
+final socketUrl = "http://192.168.43.208:3000";
+final generalUrl = "http://192.168.43.208:3000/api";
 // final generalUrl = "https://brainworld-api.cyclic.app";
 final textGreyColor = const Color(0xff4B4949);
 final transparentGrey = const Color(0xffC9C4C4);
+final success = const Color(0xff41f1b6);
 // final welcomepageBlue= const Color(0xff0837ff);
 // final welcomepageLightBlue= const Color(0xff00dcff);
 final myhomepageBlue = const Color(0xff2255FF);
@@ -75,7 +77,7 @@ GradientText generalGText({text, double? fontSize}) {
 }
 
 Size size(context) => MediaQuery.of(context).size;
-User user(context) => Provider.of<User>(context, listen: false);
+User user(context) => context.read<AuthService>().user;
 
 //for loading pop up
 

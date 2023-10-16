@@ -153,7 +153,7 @@ class UploadService {
   Future getUserBooks() async {
     var user = await AuthService().getuserFromStorage();
     var data = {
-      'token': user.token,
+      'token': user!.token,
     };
     var response = await AuthService().postData(data, 'upload/getUserBooks');
     //var datar=jsonDecode(response);
@@ -174,7 +174,7 @@ class UploadService {
   Future getAllBooks() async {
     var user = await AuthService().getuserFromStorage();
     var data = {
-      'token': user.token,
+      'token': user!.token,
     };
     var response = await AuthService().postData(data, 'upload/getAllBooks');
     //var datar=jsonDecode(response);

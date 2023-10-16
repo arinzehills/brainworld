@@ -1,5 +1,6 @@
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/wrapper.dart';
 import 'package:brainworld/constants/consts.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,19 +13,27 @@ class CustomSplashScreen extends StatefulWidget {
 
 class _CustomSplashScreenState extends State<CustomSplashScreen>
     with TickerProviderStateMixin {
+  var user;
   @override
   void initState() {
     super.initState();
     // Wait for 5 seconds before navigating to the main screen
-
-    Future.delayed(const Duration(seconds: 5), () {
+    getUserFromStorage();
+    Future.delayed(const Duration(seconds: 2), () {
       try {
         // Navigate to the main screen
-        Navigator.of(context)
-            .pushReplacement(CupertinoPageRoute(builder: (ctx) => Wrapper()));
+        Navigator.of(context).pushReplacement(
+            CupertinoPageRoute(builder: (ctx) => Wrapper(user: user)));
       } catch (e) {
         print("Error navigating to the main screen: $e");
       }
+    });
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
     });
   }
 

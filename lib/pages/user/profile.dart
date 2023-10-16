@@ -16,7 +16,7 @@ import 'package:brainworld/pages/user/edit_profile.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Profile extends StatefulWidget {
@@ -34,49 +34,39 @@ class UserWidget {
 }
 
 class _ProfileState extends State<Profile> {
-  var userData;
-  var userRegData;
-  void _getUserInfo() async {
-    SharedPreferences localStorage = await SharedPreferences.getInstance();
-
-    var userJson = localStorage.getString('user');
-
-    var user = json.decode(userJson!);
-    print(user['_id']);
-    print(user);
-    // User user = json.decode(userJson!);
-    setState(() {
-      userData = user;
-    });
-  }
+  var user;
 
   @override
   void initState() {
-    _getUserInfo();
+    getUserFromStorage();
     super.initState();
-    // var index = widget.index;
+  }
+
+  getUserFromStorage() async {
+    var userValue = await AuthService().getuserFromStorage();
+    setState(() {
+      user = userValue;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
-    final user = Provider.of<User>(context);
 
-    return userData == null
+    return user == null
         ? Loading()
         : Builder(builder: (context) {
             List<UserWidget> title = [
               UserWidget(
-                  title: userData['full_name'] ?? 'Your name',
-                  leading: Icons.person),
+                  title: user.full_name ?? 'Your name', leading: Icons.person),
               UserWidget(
-                  title: userData['phone'] ?? 'no phone no added',
+                  title: user.phone ?? 'no phone no added',
                   leading: Icons.mobile_friendly),
               UserWidget(
-                  title: userData['email'] ?? 'Your email',
+                  title: user.email ?? 'Your email',
                   leading: Icons.email_outlined),
               UserWidget(
-                  title: userData['address'] ?? 'no address',
+                  title: user.address ?? 'no address',
                   leading: Icons.location_on),
             ];
 
@@ -97,7 +87,7 @@ class _ProfileState extends State<Profile> {
                               padding: const EdgeInsets.only(top: 18.0),
                               child: Center(
                                 child: Text(
-                                  userData['full_name'],
+                                  user.full_name,
                                   style: TextStyle(
                                       color: Colors.white, fontSize: 30),
                                 ),
@@ -246,7 +236,7 @@ class _ProfileState extends State<Profile> {
                     //             )),
                     //   ),
                     // )),
-                    Positioned(
+                    Align(
                         child: Padding(
                       padding: EdgeInsets.only(
                           top: size.height * 0.74, bottom: size.height * 0.19),

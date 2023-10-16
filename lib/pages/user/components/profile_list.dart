@@ -149,7 +149,7 @@ class _ProfileListState extends State<ProfileList> {
                           var user = await AuthService().getuserFromStorage();
                           var dataToUpdate = {
                             widget.nameField!: textValuetoUpdate,
-                            'token': user.token!,
+                            'token': user!.token!,
                           };
                           var response = await AuthService()
                               .updateUser(dataToupdate: dataToUpdate);
