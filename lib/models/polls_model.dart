@@ -10,7 +10,7 @@ PollsModel chatModelFromJson(String str) =>
 String chatModelToJson(PollsModel data) => json.encode(data.toJson());
 
 class Option {
-  String option; //option given by the poll creator
+  Map<String, dynamic> option; //option given by the poll creator
   List votes;
   Option({
     required this.option,
@@ -44,15 +44,17 @@ class PollsModel {
     if (jsonOption != null) {
       options = <Option>[];
       jsonOption.forEach((v) {
-        // options.add(new Option.fromJson(v));
-        print('v');
-        print(v);
+        options.add(new Option.fromJson(v));
+        // print('options');
+        // print(v);
       });
     }
   }
 
   factory PollsModel.fromJson(Map<String, dynamic> json) {
     List<Option> optionsArr = [];
+    print("json['options']");
+    print(json['options']);
     json['options'].forEach((option) {
       optionsArr.add(new Option.fromJson(option));
       print('v');

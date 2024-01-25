@@ -63,7 +63,7 @@ Widget uploadPopUp(_controller) {
                       title: 'Post',
                       icon: 'posticon.svg',
                       onclick: () {
-                        Get.to(AddPost(note_count: 1));
+                        Get.to(AddPost());
                       })
                 ],
               )

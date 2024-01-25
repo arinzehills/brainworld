@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 class Wrapper extends StatefulWidget {
-  User user;
+  User? user;
   Wrapper({required this.user});
   @override
   _WrapperState createState() => _WrapperState();
@@ -21,8 +21,6 @@ class Wrapper extends StatefulWidget {
 class _WrapperState extends State<Wrapper> {
   @override
   Widget build(BuildContext context) {
-    print('user');
-    print(widget.user);
     if (widget.user == null) {
       // User is not logged in
       return Login();

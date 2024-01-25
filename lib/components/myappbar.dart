@@ -7,16 +7,18 @@ import 'package:flutter_svg/svg.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:get/get.dart';
 
-class MyAppMenuBar extends StatelessWidget with PreferredSizeWidget {
+class MyAppMenuBar extends StatelessWidget implements PreferredSizeWidget {
   MyAppMenuBar({
     Key? key,
     required this.title,
     this.imageUrl,
+    this.iconsColor,
     this.showRightIcons = true,
   }) : super(key: key);
 
   final String title;
   bool showRightIcons;
+  Color? iconsColor;
   String? imageUrl;
 
   @override
@@ -43,26 +45,25 @@ class MyAppMenuBar extends StatelessWidget with PreferredSizeWidget {
       backgroundColor: Colors.white,
       shadowColor: Colors.transparent,
       leading: Container(
-        padding: EdgeInsets.only(left: 13),
-        height: 10,
-        width: 10,
-        child: showDrawer == null
-            ? IconButton(
-                onPressed: () => {
-                  if (imageUrl == null)
-                    {Scaffold.of(context).openDrawer()}
-                  else
-                    {Navigator.pop(context)}
-                },
-                icon: SvgPicture.asset(
-                    imageUrl == null ? 'assets/svg/menuicon.svg' : imageUrl!,
-                    // height: 100,
-                    // fit: BoxFit.fill,
-                    color: Colors.black,
-                    semanticsLabel: 'A red up arrow'),
-              )
-            : SizedBox(),
-      ),
+          padding: EdgeInsets.only(left: 13),
+          height: 10,
+          width: 10,
+          child: IconButton(
+            onPressed: () => {
+              if (imageUrl == null)
+                {Scaffold.of(context).openDrawer()}
+              else
+                {Navigator.pop(context)}
+            },
+            icon: SvgPicture.asset(
+                imageUrl == null ? 'assets/svg/menuicon.svg' : imageUrl!,
+                // height: 100,
+                // fit: BoxFit.fill,
+                color: iconsColor ?? Colors.black,
+                semanticsLabel: 'A red up arrow'),
+          )
+          // : SizedBox(),
+          ),
       actions: !showRightIcons
           ? []
           : [

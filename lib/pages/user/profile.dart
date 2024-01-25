@@ -7,15 +7,19 @@ import 'package:brainworld/components/my_networkimage.dart';
 import 'package:brainworld/components/normal_curve_container.dart';
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
+import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/auth_screens/login.dart';
 import 'package:brainworld/pages/fullresourcepage/full_photo_page.dart';
+import 'package:brainworld/pages/homepage/components/reactionicon.dart';
+import 'package:brainworld/pages/user/bookmarks_page.dart';
 import 'package:brainworld/pages/user/components/profile_list.dart';
 import 'package:brainworld/pages/user/edit_profile.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -83,6 +87,18 @@ class _ProfileState extends State<Profile> {
                             height: size.height * 0.24,
                             pagetitle: 'Profile',
                             showDrawer: true,
+                            rightWidget: Center(
+                                child: IconButton(
+                              onPressed: () {},
+                              icon: ReactionIcon(
+                                iconUrl: 'assets/svg/saveposticon.svg',
+                                iconHeight: 26,
+                                iconColor: Colors.white,
+                                onClick: () {
+                                  Get.to(BookMarksPage());
+                                },
+                              ),
+                            )),
                             widget: Padding(
                               padding: const EdgeInsets.only(top: 18.0),
                               child: Center(

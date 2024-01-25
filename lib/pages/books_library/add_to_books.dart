@@ -7,6 +7,7 @@ import 'package:brainworld/components/my_text_field_decoration.dart';
 import 'package:brainworld/components/normal_curve_container.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/pages/books_library/books_library.dart';
 import 'package:brainworld/models/books_model.dart';
 import 'package:brainworld/models/posts_model.dart';
@@ -17,6 +18,7 @@ import 'package:iconly/iconly.dart';
 import 'package:path/path.dart' as Path;
 import 'package:flutter/material.dart';
 
+import '../../components/custom_switch_tile.dart';
 import '../../services/upload_service.dart';
 
 class AddToBooks extends StatefulWidget {
@@ -29,9 +31,8 @@ class AddToBooks extends StatefulWidget {
 }
 
 class _AddToBooksState extends State<AddToBooks> {
-  String title = '';
-  String category = '';
-  String price = '';
+  String title = '', category = '', price = '', description = '', author = '';
+
   final _formKey = GlobalKey<FormState>();
   File? file;
   File? bookCoverImage;
@@ -40,6 +41,8 @@ class _AddToBooksState extends State<AddToBooks> {
   String filename = 'Select book';
   String imagename = 'Select image for book cover';
   String error = '';
+
+  bool copyType = true;
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +79,7 @@ class _AddToBooksState extends State<AddToBooks> {
         Form(
             key: _formKey,
             child: Padding(
-              padding: const EdgeInsets.all(18.0),
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: <Widget>[
@@ -92,87 +95,93 @@ class _AddToBooksState extends State<AddToBooks> {
                             fit: BoxFit.cover,
                           ),
                     buildText(text: 'Title'),
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.87,
-                      // height: 46,
-                      padding: EdgeInsets.only(top: 2),
-                      child: TextFormField(
-                        validator: (val) => val!.isEmpty
-                            ? 'Enter the title of your book'
-                            : null,
-                        decoration: MyTextFieldDecoration.textFieldDecoration(
-                            hintText: 'Enter title'),
-                        onChanged: (val) {
-                          setState(() => title = val);
-                        },
-                      ),
+                    TextFormField(
+                      validator: (val) =>
+                          val!.isEmpty ? 'Enter the title of your book' : null,
+                      decoration: MyTextFieldDecoration.textFieldDecoration(
+                          hintText: 'Enter title'),
+                      onChanged: (val) {
+                        setState(() => title = val);
+                      },
+                    ),
+                    buildText(text: 'Author'),
+                    TextFormField(
+                      validator: (val) =>
+                          val!.isEmpty ? 'Enter the author of your book' : null,
+                      decoration: MyTextFieldDecoration.textFieldDecoration(
+                          hintText: 'Enter author'),
+                      onChanged: (val) {
+                        setState(() => author = val);
+                      },
                     ),
                     buildText(text: 'Category'),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Container(
-                        width: MediaQuery.of(context).size.width * 0.87,
-                        // height: 46,
-                        child: TextFormField(
-                          validator: (val) => val!.isEmpty
-                              ? 'Enter the Category of your book'
-                              : null,
-                          decoration: MyTextFieldDecoration.textFieldDecoration(
-                              hintText: 'Enter category'),
-                          onChanged: (val) {
-                            setState(() => category = val);
-                          },
-                        ),
-                      ),
+                    TextFormField(
+                      validator: (val) => val!.isEmpty
+                          ? 'Enter the Category of your book'
+                          : null,
+                      decoration: MyTextFieldDecoration.textFieldDecoration(
+                          hintText: 'Enter category'),
+                      onChanged: (val) {
+                        setState(() => category = val);
+                      },
+                    ),
+                    buildText(text: 'Description '),
+                    TextFormField(
+                      validator: (val) =>
+                          val!.isEmpty ? 'Enter Brief Description *' : null,
+                      keyboardType: TextInputType.multiline,
+                      maxLines: 3,
+                      decoration: MyTextFieldDecoration.textFieldDecoration(
+                          hintText: 'Book Description'),
+                      onChanged: (val) {
+                        setState(() => description = val);
+                      },
                     ),
                     buildText(text: 'Your price'),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Container(
-                        width: MediaQuery.of(context).size.width * 0.87,
-                        // height: 46,
-                        child: TextFormField(
-                          validator: (val) => val!.isEmpty
-                              ? 'Enter the price u wish to sell the book'
-                              : null,
-                          decoration: MyTextFieldDecoration.textFieldDecoration(
-                              hintText: 'Enter price'),
-                          onChanged: (val) {
-                            setState(() => price = val);
-                          },
-                        ),
-                      ),
+                    TextFormField(
+                      validator: (val) => val!.isEmpty
+                          ? 'Enter the price u wish to sell the book'
+                          : null,
+                      decoration: MyTextFieldDecoration.textFieldDecoration(
+                          hintText: 'Enter price'),
+                      onChanged: (val) {
+                        setState(() => price = val);
+                      },
                     ),
                     buildText(text: 'Book cover'),
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.87,
-                      height: 46,
-                      child: TextFormField(
-                        readOnly: true,
-                        decoration: MyTextFieldDecoration.textFieldDecoration(
-                            clickIcon: selectImage,
-                            icon: IconlyBold.image,
-                            hintText: imagename),
-                        onChanged: (val) {
-                          // setState(() =>nameoffile=val);
-                        },
-                      ),
+                    TextFormField(
+                      readOnly: true,
+                      decoration: MyTextFieldDecoration.textFieldDecoration(
+                          clickIcon: selectImage,
+                          icon: IconlyBold.image,
+                          hintText: imagename),
+                      onChanged: (val) {
+                        // setState(() =>nameoffile=val);
+                      },
                     ),
                     buildText(text: 'Your book'),
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.87,
-                      height: 46,
-                      child: TextFormField(
-                        readOnly: true,
-                        decoration: MyTextFieldDecoration.textFieldDecoration(
-                            clickIcon: selectFile, hintText: filename),
-                        onChanged: (val) {
-                          // setState(() =>nameoffile=val);
-                        },
-                      ),
+                    TextFormField(
+                      readOnly: true,
+                      decoration: MyTextFieldDecoration.textFieldDecoration(
+                          clickIcon: selectFile, hintText: filename),
+                      onChanged: (val) {
+                        // setState(() =>nameoffile=val);
+                      },
                     ),
-                    SizedBox(
-                      height: 10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        CustomSwitchListTile(
+                          title: copyType ? "Soft copy" : "Hard copy",
+                          onChanged: ((value) =>
+                              {setState(() => copyType = value)}),
+                          isReverse: false,
+                          value: copyType,
+                        ),
+                      ],
+                    ),
+                    Constants.topMargin(
+                      10,
                     ),
                     Align(
                       alignment: Alignment.bottomRight,
@@ -187,10 +196,12 @@ class _AddToBooksState extends State<AddToBooks> {
                         pressed: () async {
                           if (_formKey.currentState!.validate()) {
                             setState(() => loading = true);
-
                             BookModel book = BookModel(
                                 title: title,
+                                description: description,
                                 category: category,
+                                author: author,
+                                copyType: copyType ? "Soft copy" : "Hard copy",
                                 price: price,
                                 filename: filename);
                             var response = await UploadService()

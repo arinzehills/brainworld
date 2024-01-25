@@ -34,7 +34,7 @@ class CartModel {
         current_user_id: json["current_user_id"],
         post_id: json["post_id"],
         title: json["title"],
-        price: json["price"],
+        price: json["price"] ?? '',
         imageUrl: json["imageUrl"],
         postType: json["postType"],
         orderedOn: MyDateFormatter.dateFormatter(

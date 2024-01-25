@@ -3,6 +3,8 @@ class UrlToReadable {
     var pos = url.lastIndexOf('.');
     var pre = url.indexOf('http');
     String result = (pos != -1) ? url.substring(0, pos) : url;
+    print('result at here');
+    print('result at here');
     return result + format;
   }
 

@@ -31,4 +31,26 @@ class MyDateFormatter {
       return datetimeFormat;
     }
   }
+
+  static convertFromTimestamp(int timeStamp) {
+    DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(timeStamp);
+    return dateTime;
+  }
+
+  static convertToTimestamp(DateTime dateTime) {
+    final DateTime selectedDateTime = DateTime(
+      dateTime.year,
+      dateTime.month,
+      dateTime.day,
+      dateTime.hour,
+      dateTime.minute,
+    );
+
+    // Convert to milliseconds since the Unix epoch (for Node.js)
+    final int timestamp = selectedDateTime.millisecondsSinceEpoch;
+
+    print('Selected DateTime: $selectedDateTime');
+    print('Timestamp for Node.js: $timestamp');
+    return timestamp;
+  }
 }

@@ -2,6 +2,7 @@ import 'package:brainworld/components/drawer.dart';
 import 'package:brainworld/components/my_button.dart';
 import 'package:brainworld/components/normal_curve_container.dart';
 import 'package:brainworld/components/nothing_yet_widget.dart';
+import 'package:brainworld/components/utilities_widgets/mydialogs.dart';
 import 'package:brainworld/constants/api_utils_constants.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
@@ -64,7 +65,7 @@ class _LibraryWelcomeState extends State<LibraryWelcome> {
                 widthRatio: 0.70,
                 pressed: () async {
                   // Get.to(StartNewClass());
-                  comingSoon(context);
+                  MyDialogs.comingSoon(context);
                 },
               ),
             ],
@@ -73,66 +74,4 @@ class _LibraryWelcomeState extends State<LibraryWelcome> {
       ),
     );
   }
-}
-
-Future comingSoon(context) {
-  return showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: myhomepageBlue,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      content: Container(
-        height: 357,
-        child: Center(
-            child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/images/dullbaby.png',
-              height: 250,
-              width: 290,
-            ),
-            Text(
-              'Coming Soon..',
-              style: TextStyle(color: Colors.white),
-            ),
-            SizedBox(
-              height: 7,
-            ),
-            MyButton(
-              placeHolder: 'View Demo',
-              height: 55,
-              isGradientButton: true,
-              isOval: true,
-              gradientColors: myOrangeGradientTransparent,
-              widthRatio: 0.70,
-              pressed: () async {
-                // Get.to(StartNewClass());
-                // comingSoon(context);
-                Navigator.pop(context);
-                showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return WillPopScope(
-                        onWillPop: () async {
-                          return true;
-                          // return
-                          // Navigator.of(context).pushAndRemoveUntil(
-                          //   MaterialPageRoute(builder: (context) =>
-                          //   Authenticated()),
-                          //    (Route<dynamic> route) => false);
-                        },
-                        child: Center(
-                            child: SelectLibrary(
-                          title: "PLACE ORDER",
-                        )),
-                      );
-                    });
-              },
-            ),
-          ],
-        )),
-      ),
-    ),
-  );
 }

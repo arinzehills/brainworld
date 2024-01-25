@@ -1,8 +1,7 @@
 import 'dart:io';
 
 import 'package:brainworld/components/my_cachednetwork_image.dart';
-import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
-import 'package:brainworld/components/utilities_widgets/loading.dart';
+
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
 import 'package:brainworld/constants/constant.dart';
@@ -161,7 +160,7 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                                                   child: Icon(
                                                     Icons.add_shopping_cart,
                                                     color: myhomepageBlue,
-                                                    size: 22,
+                                                    size: 18,
                                                   ),
                                                 )
                                               : Container(
@@ -187,11 +186,10 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                                         child: Padding(
                                           padding:
                                               const EdgeInsets.only(left: 8.0),
-                                          child: GradientText(
-                                            'Price: N${widget.list[index].price}',
-                                            gradient: LinearGradient(
-                                                colors: myblueGradient),
+                                          child: Text(
+                                            'N ${widget.list[index].price}',
                                             style: TextStyle(
+                                                color: Colors.blueGrey,
                                                 fontWeight: FontWeight.w500),
                                           ),
                                         ),

@@ -20,9 +20,10 @@ class MyDrawer extends StatefulWidget {
   // final String name;
   // final String email;
   // final String phone;
-
+  bool? isBackButton;
   MyDrawer({
     Key? key,
+    this.isBackButton,
   }) : super(key: key);
 
   @override
@@ -80,7 +81,7 @@ class _MyDrawerState extends State<MyDrawer> {
                     child: Wrap(
                       children: [
                         Text(
-                          user!.full_name,
+                          user == null ? 'Loading' : user!.full_name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -110,7 +111,7 @@ class _MyDrawerState extends State<MyDrawer> {
           buildMenuItem(
               context: context,
               isCustomRouting: true,
-              index: 9,
+              index: 2,
               route: Purchased(),
               title: 'Purchased'),
           // buildMenuItem(context: context, index: 2, title: 'Chats'),
@@ -119,19 +120,19 @@ class _MyDrawerState extends State<MyDrawer> {
           // buildMenuItem(context: context, index: 5, title: 'Profile'),
           buildMenuItem(
               context: context,
-              index: 6,
+              index: 3,
               title: 'Class room',
               isCustomRouting: false,
               route: ClassRoomWelcome()),
           buildMenuItem(
               context: context,
-              index: 6,
+              index: 4,
               title: 'Examinations',
               isCustomRouting: false,
               route: Examinations()),
           buildMenuItem(
               context: context,
-              index: 8,
+              index: 5,
               title: 'Orders',
               isCustomRouting: false,
               route: Orders()),

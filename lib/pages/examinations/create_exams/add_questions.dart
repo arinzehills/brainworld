@@ -12,7 +12,9 @@ import 'package:flutter/material.dart';
 import 'package:iconly/iconly.dart';
 
 class AddQuestions extends StatefulWidget {
-  // AddQuestions({});
+  var examsQuestions = <ExamQuestionModel>[];
+  Function(List<ExamQuestionModel>) onUpdateList;
+  AddQuestions({required this.examsQuestions, required this.onUpdateList});
 
   @override
   _AddQuestionsState createState() => _AddQuestionsState();
@@ -21,7 +23,6 @@ class AddQuestions extends StatefulWidget {
 class UserData {}
 
 class _AddQuestionsState extends State<AddQuestions> {
-  final examsQuestions = <ExamQuestionModel>[];
   List<String> options = [
     '',
     '',
@@ -45,8 +46,9 @@ class _AddQuestionsState extends State<AddQuestions> {
 
   addintoallarrays(question, answer, options) {
     print(options);
-    examsQuestions.add(ExamQuestionModel(
+    widget.examsQuestions.add(ExamQuestionModel(
         question: question, answer: answer, options: options));
+    widget.onUpdateList(widget.examsQuestions);
   }
 
   @override
@@ -63,12 +65,12 @@ class _AddQuestionsState extends State<AddQuestions> {
             builder: (context) => Column(
               children: [
                 //user has started adding course contents
-                examsQuestions.isNotEmpty
+                widget.examsQuestions.isNotEmpty
                     ? ExamsTilePage(
-                        examsQuestions: examsQuestions,
+                        examsQuestions: widget.examsQuestions,
                       )
                     : noCourseContents(),
-                buildAddBtn(examsQuestions),
+                buildAddBtn(widget.examsQuestions),
                 //this widgets shows or hides if the user
                 //hits the plus button to add contents
                 showaddContentWidget == true ? addCourseContents() : SizedBox()
@@ -76,7 +78,7 @@ class _AddQuestionsState extends State<AddQuestions> {
             ),
           ),
         ),
-        examsQuestions.isEmpty || showaddContentWidget == true
+        widget.examsQuestions.isEmpty || showaddContentWidget == true
             ? SizedBox()
             : Align(
                 alignment: Alignment.bottomCenter,

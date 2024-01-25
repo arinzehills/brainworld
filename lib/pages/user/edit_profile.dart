@@ -41,6 +41,8 @@ class _EditProfileState extends State<EditProfile> {
     setState(() {
       user = userValue;
     });
+    print('userFrom');
+    print(userValue!.toJson());
   }
 
   @override
@@ -230,6 +232,6 @@ class _EditProfileState extends State<EditProfile> {
   Future uploadImage(profilePic) async {
     AuthService()
         .updateProfilePicture(profilePic)
-        .then((response) => print(response.body));
+        .then((response) => print(response));
   }
 }

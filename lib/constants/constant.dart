@@ -1,5 +1,9 @@
 import 'package:brainworld/components/my_button.dart';
 import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
+import 'package:brainworld/components/utilities_widgets/loading.dart';
+import 'package:brainworld/pages/upload/add_post.dart';
+import 'package:brainworld/socket_function/post.dart';
+import 'package:provider/provider.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/controllers/post_controller.dart';
@@ -8,20 +12,19 @@ import 'package:brainworld/models/cart_model.dart';
 import 'package:brainworld/models/posts_model.dart';
 import 'package:brainworld/pages/checkout/checkout.dart';
 import 'package:brainworld/pages/upload/course/course_desc.dart';
-import 'package:brainworld/pages/upload/course/model/course.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconly/iconly.dart';
-import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
 final iconsColor = const Color(0xffC9C4C4);
 // final generalUrl = "http://10.0.2.2:3000";
 // final generalUrl = "https://brainworldinc.com/api";
 // final socketUrl = "https://brainworldinc.com";
-final socketUrl = "http://192.168.43.208:3000";
-final generalUrl = "http://192.168.43.208:3000/api";
+// final socketUrl = "http://10.0.2.2:3000";
+final socketUrl = "http://localhost:3000";
+final generalUrl = "http://localhost:3000/api";
 // final generalUrl = "https://brainworld-api.cyclic.app";
 final textGreyColor = const Color(0xff4B4949);
 final transparentGrey = const Color(0xffC9C4C4);
@@ -77,7 +80,7 @@ GradientText generalGText({text, double? fontSize}) {
 }
 
 Size size(context) => MediaQuery.of(context).size;
-User user(context) => context.read<AuthService>().user;
+User user(context) => Provider.of<User>(context, listen: false);
 
 //for loading pop up
 
@@ -89,6 +92,11 @@ snackBar(page, context, text) {
       content: Text(text ?? 'Logged In Successfully')));
 }
 
+snackBarWithoutNavigation(context, text) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      backgroundColor: myhomepageBlue, content: Text(text ?? 'Your Message')));
+}
+
 void seeDetailsModalBottomSheet(
     {required context,
     int? courseIndex,
@@ -98,75 +106,101 @@ void seeDetailsModalBottomSheet(
   PostsModel course = postsController!.allPost[courseIndex!];
   CartModel cartModel = CartModel.fromJson(course.toJson());
   print(cartModel.user_id);
+
   showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.only(
               topLeft: Radius.circular(20), topRight: Radius.circular(20))),
       builder: (context) {
-        return Container(
-          padding: EdgeInsets.all(30).copyWith(top: 10),
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Padding(
-                        padding: const EdgeInsets.only(left: 13.0),
-                        child: GradientText('Options',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 20),
-                            gradient: LinearGradient(
-                              colors: [myhomepageBlue, myhomepageLightBlue],
-                            ))),
-                    RadiantGradientMask(
-                      child: IconButton(
-                        icon: Icon(
-                          IconlyBold.close_square,
-                          color: Colors.blue,
-                        ),
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(
-                  height: 10,
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    MyButton(
-                      placeHolder: 'See details',
-                      widthRatio: 0.39,
-                      isGradientButton: true,
-                      gradientColors: myOrangeGradientTransparent,
-                      pressed: () {
-                        Get.to(Obx(
-                          () => CourseDescPage(
-                            course: postsController.allPost[courseIndex],
-                            socket: socket!,
+        return FutureBuilder<User?>(
+            future: AuthService().getuserFromStorage(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return Loading();
+              }
+              bool isOwner = snapshot.data!.id == course.user_id;
+              return Container(
+                padding: EdgeInsets.all(30).copyWith(top: 10),
+                child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Padding(
+                              padding: const EdgeInsets.only(left: 13.0),
+                              child: GradientText('Options',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 20),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      myhomepageBlue,
+                                      myhomepageLightBlue
+                                    ],
+                                  ))),
+                          RadiantGradientMask(
+                            child: IconButton(
+                              icon: Icon(
+                                IconlyBold.close_square,
+                                color: Colors.blue,
+                              ),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                            ),
                           ),
-                        ));
-                      },
-                    ),
-                    MyButton(
-                      placeHolder: 'Add to cart',
-                      widthRatio: 0.42,
-                      isGradientButton: true,
-                      gradientColors: myblueGradientTransparent,
-                      pressed: () {
-                        cartController.addCourse(cartModel);
-                      },
-                    ),
-                  ],
-                ),
-              ]),
-        );
+                        ],
+                      ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          MyButton(
+                            placeHolder: isOwner ? "Delete" : 'See details',
+                            widthRatio: 0.39,
+                            isGradientButton: true,
+                            gradientColors: myOrangeGradientTransparent,
+                            pressed: () {
+                              isOwner
+                                  ? {
+                                      PostSocketFunctions().deletePost(
+                                          course.post_id,
+                                          course.user_id,
+                                          socket),
+                                      Navigator.pop(context)
+                                    }
+                                  : Get.to(Obx(
+                                      () => CourseDescPage(
+                                        course: postsController
+                                            .allPost[courseIndex],
+                                        socket: socket!,
+                                      ),
+                                    ));
+                            },
+                          ),
+                          MyButton(
+                            placeHolder: isOwner ? "Edit" : 'Add to cart',
+                            widthRatio: 0.42,
+                            isGradientButton: true,
+                            gradientColors: myblueGradientTransparent,
+                            pressed: () {
+                              isOwner
+                                  ? Get.to(AddPost(
+                                      post: course,
+                                    ))
+                                  : cartController.addCourse(cartModel);
+                            },
+                          ),
+                        ],
+                      ),
+                    ]),
+              );
+            });
       });
 }
 

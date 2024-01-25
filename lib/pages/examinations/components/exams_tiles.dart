@@ -12,10 +12,13 @@ import 'package:flutter/material.dart';
 class ExamsTilePage extends StatelessWidget {
   final Course? course;
   final List<ExamQuestionModel> examsQuestions;
-  Function(String)? onTap;
+  Function(List<ExamQuestionModel>)? onUpdateList;
 
   ExamsTilePage(
-      {Key? key, this.course, this.onTap, this.examsQuestions = const []})
+      {Key? key,
+      this.course,
+      this.onUpdateList,
+      this.examsQuestions = const []})
       : super(key: key);
 
   @override
@@ -60,9 +63,9 @@ class _ExamTileWidgetState extends State<ExamTileWidget> {
   void handleDelete() {
     print('widget.index');
     print(widget.index);
-    // setState(() {
-    widget.examsQuestions.removeAt(widget.index);
-    // });
+    setState(() {
+      widget.examsQuestions.removeAt(widget.index);
+    });
   }
 
   @override

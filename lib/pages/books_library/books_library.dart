@@ -89,7 +89,7 @@ class _BooksLibraryState extends State<BooksLibrary> {
 
               return
                   // book_items_map['books'].length == 0
-                  userInfoData.bookLib == true
+                  userInfoData.bookLib != true
                       ? Container(
                           child: NothingYetWidget(
                             pageTitle: 'UPLOAD TO BOOKS LIBRARY',
@@ -121,15 +121,15 @@ class _BooksLibraryState extends State<BooksLibrary> {
                       : Stack(
                           children: [
                             Container(
-                                padding: EdgeInsets.only(top: 5),
+
                                 // color: Color.fromARGB(255, 13, 39, 127),
                                 decoration: BoxDecoration(
                                     gradient: LinearGradient(
                                         colors: myOrangeGradientTransparent)),
-                                height: size(context).height * 0.28,
+                                height: size(context).height * 0.18,
                                 child: Padding(
                                   padding: EdgeInsets.only(
-                                      top: size(context).height * 0.05),
+                                      top: size(context).height * 0.01),
                                   child: Row(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -139,20 +139,17 @@ class _BooksLibraryState extends State<BooksLibrary> {
                                               Radius.circular(50)),
                                           child: Image.asset(
                                             "assets/images/brainworld-logo.png",
-                                            height: 80,
+                                            height: 70,
                                           )),
                                       Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          SizedBox(
-                                            height: 20,
-                                          ),
                                           Text(
                                             'Brain World',
                                             style: TextStyle(
                                                 color: myhomepageBlue,
-                                                fontSize: 23,
+                                                fontSize: 21,
                                                 fontWeight: FontWeight.w500),
                                           ),
                                           SizedBox(
@@ -218,7 +215,7 @@ class _BooksLibraryState extends State<BooksLibrary> {
                             Align(
                                 // top: 1,
                                 alignment: Alignment(
-                                    0, -size(context).height * 0.00081),
+                                    0, -size(context).height * 0.00109),
                                 child: Padding(
                                     padding: EdgeInsets.all(20).copyWith(
                                         top: size(context).height * 0.1),
@@ -243,7 +240,7 @@ class _BooksLibraryState extends State<BooksLibrary> {
                                 : Padding(
                                     // alignment: Alignment(0, size(context).height * 0.00069),
                                     padding: EdgeInsets.only(
-                                        top: size(context).height * 0.3),
+                                        top: size(context).height * 0.25),
                                     child: FutureBuilder(
                                         future: books_data,
                                         builder: (context, snapshot) {

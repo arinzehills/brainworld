@@ -7,6 +7,7 @@ import 'package:flutter_svg/svg.dart';
 class NormalCurveContainer extends StatelessWidget {
   String? pagetitle;
   Widget? widget;
+  Widget? rightWidget;
   String? imageUrl;
   String? searchHint;
   double? container_radius;
@@ -18,6 +19,7 @@ class NormalCurveContainer extends StatelessWidget {
     required this.size,
     this.pagetitle,
     this.widget,
+    this.rightWidget,
     this.gradientColors,
     this.showDrawer = false,
     this.searchHint,
@@ -45,7 +47,7 @@ class NormalCurveContainer extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 18.0),
+              padding: const EdgeInsets.only(top: 28.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -74,6 +76,8 @@ class NormalCurveContainer extends StatelessWidget {
                     ),
                     textAlign: TextAlign.left,
                   ),
+                  Spacer(),
+                  rightWidget ?? SizedBox(),
                 ],
               ),
             ),

@@ -4,6 +4,7 @@ import 'package:brainworld/components/bottomnavcomponents/bottomnavcomponents.da
 import 'package:brainworld/components/comment_fieldbox.dart';
 import 'package:brainworld/components/my_cachednetwork_image.dart';
 import 'package:brainworld/components/profile_user_widget.dart';
+import 'package:brainworld/components/utilities_widgets/mydialogs.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/controllers/post_controller.dart';
@@ -14,6 +15,7 @@ import 'package:brainworld/pages/homepage/components/reactionicon.dart';
 import 'package:brainworld/pages/upload/course/model/course.dart';
 import 'package:brainworld/pages/upload/post_detail.dart';
 import 'package:brainworld/services/auth_service.dart';
+import 'package:brainworld/services/bookmark_service.dart';
 import 'package:brainworld/services/cart_service.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -88,7 +90,7 @@ class _CoursesTileState extends State<CoursesTile> {
                           userId: widget.post.user_id!,
                           // comment: 'Brain World',
                           containerWidthRatio: 0.79,
-                          imageUrl: widget.post.imageUrl,
+                          // imageUrl: widget.post.imageUrl,
                           imageHeight: 60,
                           imageWidth: 60,
                           subTitle: widget.post.postedOn,
@@ -102,24 +104,18 @@ class _CoursesTileState extends State<CoursesTile> {
                             iconUrl: widget.post.postType == 'course'
                                 ? 'assets/svg/gragicon.svg'
                                 : 'assets/svg/posticon.svg'),
-                        IconButton(
-                            onPressed: () {
-                              print(widget.post.videoUrls);
-                              widget.post.postType == 'course'
-                                  ? seeDetailsModalBottomSheet(
-                                      context: context,
-                                      socket: widget.socket,
-                                      postsController: widget.postsController!,
-                                      courseIndex: widget.courseIndex,
-                                      cartController: cartController)
-                                  : Fluttertoast.showToast(
-                                      gravity: ToastGravity.TOP,
-                                      msg: "Not a course",
-                                      backgroundColor: myhomepageBlue,
-                                      textColor: Colors.white,
-                                      fontSize: 16.0);
+                        GestureDetector(
+                            onTap: () {
+                              // widget.post.postType == 'course'
+                              //     ?
+                              seeDetailsModalBottomSheet(
+                                  context: context,
+                                  socket: widget.socket,
+                                  postsController: widget.postsController!,
+                                  courseIndex: widget.courseIndex,
+                                  cartController: cartController);
                             },
-                            icon: Icon(
+                            child: Icon(
                               Icons.more_vert_sharp,
                               size: 25,
                               color: Color.fromARGB(255, 45, 45, 45),
@@ -248,13 +244,31 @@ class _CoursesTileState extends State<CoursesTile> {
               SizedBox(
                 width: 5,
               ),
-              ReactionIcon(iconUrl: 'assets/svg/sendicon.svg', onClick: () {}),
+              ReactionIcon(
+                  iconUrl: 'assets/svg/sendicon.svg',
+                  onClick: () {
+                    MyDialogs.comingSoon(
+                      context,
+                      bg: Colors.white,
+                      buttonLabels: {
+                        'label': 'Ok',
+                        'onClick': () {
+                          Navigator.pop(context);
+                        }
+                      },
+                    );
+                  }),
             ],
+          ),
+          SizedBox(
+            width: 20,
           ),
           ReactionIcon(
             iconUrl: 'assets/svg/saveposticon.svg',
             iconHeight: 26,
-            onClick: () {},
+            onClick: () async {
+              var res = await BookmarkService.saveToBookMark(widget.post);
+            },
           ),
         ],
       ),

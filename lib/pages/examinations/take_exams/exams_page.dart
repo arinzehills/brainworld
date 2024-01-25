@@ -1,32 +1,41 @@
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/constants/consts.dart';
+import 'package:brainworld/models/exam_model.dart';
 import 'package:brainworld/pages/examinations/components/questions_card.dart';
 import 'package:brainworld/models/examquestion_model.dart';
+import 'package:brainworld/providers/exams_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class ExamsPage extends StatefulWidget {
-  const ExamsPage({super.key});
-
+  ExamsPage({super.key, required this.exam});
+  final ExamModel exam;
   @override
   State<ExamsPage> createState() => _ExamsPageState();
 }
 
 class _ExamsPageState extends State<ExamsPage> {
   late PageController _pageController;
-  List<ExamQuestionModel> listOfQuestions = [
-    ExamQuestionModel(question: 'How are u', options: ['Fine ', 'Not Fine']),
-    ExamQuestionModel(
-        question: 'Flutter is owned by',
-        options: ['Facebook ', 'Google', 'Amazon']),
-    ExamQuestionModel(
-        question: 'Angular is owned by?',
-        options: ['Microsoft ', 'Sales Force' 'Google', 'Amazon'])
-  ];
+  // List<ExamQuestionModel> listOfQuestions = [
+  //   ExamQuestionModel(question: 'How are u', options: ['Fine ', 'Not Fine']),
+  //   ExamQuestionModel(
+  //       question: 'Flutter is owned by',
+  //       options: ['Facebook ', 'Google', 'Amazon']),
+  //   ExamQuestionModel(
+  //       question: 'Angular is owned by?',
+  //       options: ['Microsoft ', 'Sales Force' 'Google', 'Amazon'])
+  // ];
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
+    Future.delayed(Duration.zero, () {
+      Provider.of<ExamsProvider>(context, listen: false)
+          .loadQuestions(widget.exam.listOfQuestions);
+    });
+    // Provider.of<ExamsProvider>(context, listen: false)
+    //     .loadQuestions(widget.exam.listOfQuestions);
   }
 
   @override
@@ -37,46 +46,51 @@ class _ExamsPageState extends State<ExamsPage> {
 
   @override
   Widget build(BuildContext context) {
+    var questions = widget.exam.listOfQuestions;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
-      body: Container(
-        // color: Color.fromRGBO(15, 19, 55, 1),
-        padding: EdgeInsets.symmetric(
-            vertical: size(context).height * 0.1, horizontal: 20),
-        child: Stack(
-          children: [
-            SafeArea(
-              child: Column(
-                children: <Widget>[
-                  Text.rich(TextSpan(
-                      text: 'Question',
-                      style: TextStyle(color: Colors.blueGrey, fontSize: 30),
-                      children: [
-                        TextSpan(text: '/${listOfQuestions.length}')
-                      ])),
-                  Divider(
-                    thickness: 1.5,
-                  ),
-                  Constants.topMargin(39),
-                  Expanded(
-                      // flex: 1,
-                      child: PageView.builder(
-                    itemCount: listOfQuestions.length,
-                    // physics: NeverScrollableScrollPhysics(),
-                    controller: _pageController,
-                    onPageChanged: (index) {},
-                    itemBuilder: (ctx, index) {
-                      var question = listOfQuestions[index];
-                      return QuestionCard(question: question);
-                      // return Container();
-                    },
-                  )),
-                ],
+      body: Consumer<ExamsProvider>(builder: (context, examsProvider, child) {
+        List<ExamQuestionModel> questions = examsProvider.questions;
+        print('questions for providers');
+        print(questions);
+        return Container(
+          // color: Color.fromRGBO(15, 19, 55, 1),
+          padding: EdgeInsets.symmetric(
+              vertical: size(context).height * 0.1, horizontal: 20),
+          child: Stack(
+            children: [
+              SafeArea(
+                child: Column(
+                  children: <Widget>[
+                    Text.rich(TextSpan(
+                        text: 'Question',
+                        style: TextStyle(color: Colors.blueGrey, fontSize: 30),
+                        children: [TextSpan(text: '/${questions.length}')])),
+                    Divider(
+                      thickness: 1.5,
+                    ),
+                    Constants.topMargin(39),
+                    Expanded(
+                        // flex: 1,
+                        child: PageView.builder(
+                      itemCount: questions.length,
+                      // physics: NeverScrollableScrollPhysics(),
+                      controller: _pageController,
+                      onPageChanged: (index) {},
+                      itemBuilder: (ctx, index) {
+                        var question = questions[index];
+                        return QuestionCard(question: question);
+                        // return Container();
+                      },
+                    )),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }

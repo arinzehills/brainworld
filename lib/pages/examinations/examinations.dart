@@ -7,7 +7,7 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:brainworld/pages/examinations/create_exams/create_exams.dart';
-import 'package:brainworld/pages/examinations/take_exams/exam_welcome.dart';
+import 'package:brainworld/pages/examinations/take_exams/join_exam_welcome.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -80,7 +80,7 @@ class _ExaminationsState extends State<Examinations> {
                   size: size,
                   height: size.height * 0.21,
                   // showDrawer: true,
-                  container_radius: 90,
+                  container_radius: 0,
                   // pagetitle: '2',
                   widget: Padding(
                     padding: const EdgeInsets.only(top: 20.0),
@@ -111,7 +111,7 @@ class _ExaminationsState extends State<Examinations> {
                 const SizedBox(height: 20),
                 TextButton(
                   onPressed: () {
-                    Get.to(ExamWelcome());
+                    Get.to(JoinExamWelcome());
                   },
                   child: Text(
                     'Join Exams',

@@ -28,7 +28,7 @@ class User {
         profilePicture: json['profilePicture'],
         email: json['email'],
         phone: json['phone'],
-        address: json['address'],
+        address: json['address'] ?? '',
         token: json['token'],
       );
   Map<String, Object?> toJson() => {

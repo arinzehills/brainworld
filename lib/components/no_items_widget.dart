@@ -3,12 +3,15 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:flutter/material.dart';
 
 class NoItemsWidget extends StatelessWidget {
-  const NoItemsWidget({Key? key, this.isComingSoon = false}) : super(key: key);
+  const NoItemsWidget({Key? key, this.message, this.isComingSoon = false})
+      : super(key: key);
   final bool isComingSoon;
+  final String? message;
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 230,
+      // height: 230,
+      padding: EdgeInsets.symmetric(vertical: 20),
       // color: Colors.red,
       width: double.infinity,
       decoration: BoxDecoration(
@@ -20,7 +23,7 @@ class NoItemsWidget extends StatelessWidget {
       child: Column(
         children: [
           Image.asset('assets/images/dullbaby.png'),
-          isComingSoon ? SizedBox() : Text('No Courses Purchased'),
+          isComingSoon ? SizedBox() : Text(message ?? 'No Courses Purchased'),
           SizedBox(
             height: 10,
           ),

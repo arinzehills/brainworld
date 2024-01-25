@@ -9,6 +9,7 @@ class MyButton extends StatelessWidget {
   bool withBorder;
   bool isGradientButton;
   bool loadingState;
+  bool disabled;
   List<Color>? gradientColors;
   final VoidCallback pressed;
   Widget? child;
@@ -20,6 +21,7 @@ class MyButton extends StatelessWidget {
     this.child,
     this.isOval = false,
     this.withBorder = false,
+    this.disabled = false,
     this.height,
     this.fontSize,
     this.widthRatio,
@@ -31,52 +33,55 @@ class MyButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: loadingState ? null : pressed,
-      style: TextButton.styleFrom(
-        // disabledColor: Colors.orange,
-        // disabledTextColor: Colors.white,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(isOval ? 80.0 : 0.0)),
-        padding: const EdgeInsets.all(0.0),
-      ),
-      child: Ink(
-        width: MediaQuery.of(context).size.width * (widthRatio ?? 0.9),
-        height: height ?? 62,
-        decoration: BoxDecoration(
-          border: withBorder ? Border.all(color: Colors.white) : null,
-          gradient: isGradientButton
-              ? LinearGradient(
-                  colors: gradientColors!,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : null,
-          borderRadius: BorderRadius.all(Radius.circular(isOval ? 30 : 8)),
+    return Opacity(
+      opacity: disabled ? 0.4 : 1,
+      child: TextButton(
+        onPressed: loadingState || disabled ? null : pressed,
+        style: TextButton.styleFrom(
+          // disabledColor: Colors.orange,
+          // disabledTextColor: Colors.white,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(isOval ? 80.0 : 0.0)),
+          padding: const EdgeInsets.all(0.0),
         ),
-        child: loadingState
-            ? Center(
-                child: Lottie.asset('assets/lottie/circleloader.json',
-                    height: 220, width: 220),
-              )
-            : Container(
-                constraints: const BoxConstraints(
-                    minWidth: 88.0,
-                    minHeight: 36.0), // min sizes for Material buttons
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      placeHolder,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: Colors.white, fontSize: fontSize ?? 18),
-                    ),
-                    child ?? SizedBox(),
-                  ],
+        child: Ink(
+          width: MediaQuery.of(context).size.width * (widthRatio ?? 0.9),
+          height: height ?? 62,
+          decoration: BoxDecoration(
+            border: withBorder ? Border.all(color: Colors.white) : null,
+            gradient: gradientColors != null
+                ? LinearGradient(
+                    colors: gradientColors!,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            borderRadius: BorderRadius.all(Radius.circular(isOval ? 30 : 8)),
+          ),
+          child: loadingState
+              ? Center(
+                  child: Lottie.asset('assets/lottie/circleloader.json',
+                      height: 220, width: 220),
+                )
+              : Container(
+                  constraints: const BoxConstraints(
+                      minWidth: 88.0,
+                      minHeight: 36.0), // min sizes for Material buttons
+                  alignment: Alignment.center,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        placeHolder,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: Colors.white, fontSize: fontSize ?? 18),
+                      ),
+                      child ?? SizedBox(),
+                    ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

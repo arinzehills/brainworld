@@ -18,17 +18,11 @@ import 'package:iconly/iconly.dart';
 // import 'package:share/share.dart';
 
 class AddPost extends StatefulWidget {
-  final String? docid;
-  final int note_count;
-  final String? title;
-  final String? decription;
-  const AddPost(
-      {Key? key,
-      this.docid,
-      required this.note_count,
-      this.title,
-      this.decription})
-      : super(key: key);
+  final PostsModel? post;
+  const AddPost({
+    Key? key,
+    this.post,
+  }) : super(key: key);
 
   @override
   _AddPostState createState() => _AddPostState();
@@ -36,6 +30,8 @@ class AddPost extends StatefulWidget {
 
 class _AddPostState extends State<AddPost> {
   String error = '';
+  String caption = '';
+  final _formKey = GlobalKey<FormState>();
   File? image;
   String imagename = '';
   bool loading = false;
@@ -44,6 +40,9 @@ class _AddPostState extends State<AddPost> {
   @override
   void initState() {
     getUserFromStorage();
+    if (widget.post != null) {
+      setState(() => {caption = widget.post!.caption!});
+    }
     super.initState();
   }
 
@@ -143,10 +142,6 @@ class _AddPostState extends State<AddPost> {
     );
   }
 
-  String title = '';
-  String caption = '';
-  final _formKey = GlobalKey<FormState>();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -175,7 +170,7 @@ class _AddPostState extends State<AddPost> {
               ),
               tooltip: 'Show Snackbar',
               onPressed: () {
-                _showModalBottomSheet(context, user.id, widget.docid);
+                _showModalBottomSheet(context, user.id, widget.post!.post_id);
               },
             ),
           ],
@@ -192,34 +187,6 @@ class _AddPostState extends State<AddPost> {
                           "assets/images/brainworld-logo.png",
                           height: 90,
                         ),
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.87,
-                          // height: 46,
-                          child: TextFormField(
-                            validator: (val) => val!.isEmpty
-                                ? 'Enter the title of your post'
-                                : null,
-                            initialValue:
-                                widget.docid == null ? null : widget.title,
-                            decoration: InputDecoration(
-                              contentPadding: EdgeInsets.symmetric(
-                                  vertical: 10.0, horizontal: 10.0),
-                              fillColor: Colors.white,
-                              hintText: 'Title',
-                              hintStyle: TextStyle(
-                                fontSize: 14,
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                    color: myhomepageLightBlue, width: 0.1),
-                                borderRadius: BorderRadius.circular(10.0),
-                              ),
-                            ),
-                            onChanged: (val) {
-                              setState(() => title = val);
-                            },
-                          ),
-                        ),
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Container(
@@ -228,9 +195,9 @@ class _AddPostState extends State<AddPost> {
                               validator: (val) =>
                                   val!.isEmpty ? 'Enter a caption' : null,
                               keyboardType: TextInputType.multiline,
-                              initialValue: widget.docid == null
+                              initialValue: widget.post == null
                                   ? null
-                                  : widget.decription,
+                                  : widget.post!.caption,
                               maxLines: image == null ? 15 : 4,
                               decoration: InputDecoration(
                                 fillColor: Colors.white,
@@ -273,7 +240,7 @@ class _AddPostState extends State<AddPost> {
                                   tooltip: 'Add Picture',
                                   onPressed: selectImage),
                               MyButton(
-                                placeHolder: 'save post',
+                                placeHolder: 'Post',
                                 height: 45,
                                 isGradientButton: true,
                                 loadingState: loading,
@@ -282,23 +249,10 @@ class _AddPostState extends State<AddPost> {
                                 widthRatio: 0.40,
                                 pressed: () async {
                                   if (_formKey.currentState!.validate()) {
-                                    PostsModel post = PostsModel(
-                                        title: title,
-                                        caption: caption,
-                                        image: image);
-
-                                    setState(() => loading = true);
-                                    var res = await PostsService.addPost(post);
-
-                                    var response = json.decode(res.body);
-                                    if (response['success'] == true) {
-                                      snackBar(BottomNavigation(), context,
-                                          'Post added successfully');
-                                    } else {
-                                      setState(() => loading = false);
-                                      setState(
-                                          () => error = response['message']);
-                                    }
+                                    widget.post != null
+                                        ? editPost()
+                                        : addPost();
+                                    // print(widget.post!.post_id!);
                                   }
                                 },
                               ),
@@ -395,7 +349,7 @@ class _AddPostState extends State<AddPost> {
                     ),
                   ),
                 ),
-                if (widget.docid != null)
+                if (widget.post != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 28.0),
                     child: GestureDetector(
@@ -430,5 +384,33 @@ class _AddPostState extends State<AddPost> {
                   ),
               ]);
         });
+  }
+
+  Future<void> addPost() async {
+    PostsModel post = PostsModel(caption: caption, image: image);
+
+    setState(() => loading = true);
+    var res = await PostsService.addPost(post);
+    var response = json.decode(res.body);
+    if (response['success'] == true) {
+      snackBar(BottomNavigation(), context, 'Post added successfully');
+    } else {
+      setState(() => loading = false);
+      setState(() => error = response['message']);
+    }
+  }
+
+  Future<void> editPost() async {
+    PostsModel post = PostsModel(caption: caption, image: image);
+    post.post_id = widget.post!.post_id;
+    setState(() => loading = true);
+    var res = await PostsService.editPost(post);
+    var response = json.decode(res.body);
+    if (response['success'] == true) {
+      snackBar(BottomNavigation(), context, 'Post added successfully');
+    } else {
+      setState(() => loading = false);
+      setState(() => error = response['message']);
+    }
   }
 }

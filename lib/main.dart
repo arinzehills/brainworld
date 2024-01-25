@@ -1,5 +1,6 @@
 import 'package:brainworld/components/bottomnavigation.dart';
 import 'package:brainworld/custom_splash.dart';
+import 'package:brainworld/providers/exams_provider.dart';
 
 import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/services/cart_service.dart';
@@ -10,7 +11,11 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(MultiProvider(providers: [
+    ChangeNotifierProvider<ExamsProvider>(
+      create: (context) => ExamsProvider(),
+    ),
+  ], child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {

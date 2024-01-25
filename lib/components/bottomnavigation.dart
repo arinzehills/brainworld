@@ -87,56 +87,53 @@ class _BottomNavigationState extends State<BottomNavigation>
             ],
           ),
         ),
-        bottomNavigationBar: GestureDetector(
-          child: BottomAppBar(
-              shape: CircularNotchedRectangle(),
-              notchMargin: 5,
-              child: Container(
-                  height: 60,
-                  decoration:
-                      BoxDecoration(color: myhomepageBlue.withOpacity(0.07)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          bottomNavIcon(
-                            number: 0,
-                            name: 'Home',
-                          ),
-                          bottomNavIcon(
-                              name: 'Library',
-                              number: 1,
-                              svgImage: 'assets/svg/libraryicon.svg'),
-                          bottomNavIcon(
-                              name: 'Chats',
-                              number: 2,
-                              svgImage: 'assets/svg/chatsbubble.svg'),
-                        ],
-                      ),
-                      SizedBox(
-                        width: 20,
-                      ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          bottomNavIcon(
-                              name: 'Lab',
-                              number: 3,
-                              svgImage: 'assets/svg/laboratory.svg'),
-                          bottomNavIcon(
-                              name: 'Books',
-                              number: 4,
-                              svgImage: 'assets/svg/booksicon.svg'),
-                          bottomNavIcon(
-                              name: 'Profile',
-                              number: 5,
-                              svgImage: 'assets/svg/profileicon.svg'),
-                        ],
-                      ),
-                    ],
-                  ))),
+        bottomNavigationBar: BottomAppBar(
+          color: myhomepageBlue.withOpacity(0.07),
+          shape: CircularNotchedRectangle(),
+          notchMargin: 5,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Row(
+                // crossAxisAlignment: CrossAxisAlignment.e,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  bottomNavIcon(
+                    number: 0,
+                    name: 'Home',
+                  ),
+                  bottomNavIcon(
+                      name: 'Library',
+                      number: 1,
+                      svgImage: 'assets/svg/libraryicon.svg'),
+                  bottomNavIcon(
+                      name: 'Chats',
+                      number: 2,
+                      svgImage: 'assets/svg/chatsbubble.svg'),
+                ],
+              ),
+              SizedBox(
+                width: 20,
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  bottomNavIcon(
+                      name: 'Lab',
+                      number: 3,
+                      svgImage: 'assets/svg/laboratory.svg'),
+                  bottomNavIcon(
+                      name: 'Books',
+                      number: 4,
+                      svgImage: 'assets/svg/booksicon.svg'),
+                  bottomNavIcon(
+                      name: 'Profile',
+                      number: 5,
+                      svgImage: 'assets/svg/profileicon.svg'),
+                ],
+              ),
+            ],
+          ),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: FloatingActionButton(
@@ -170,30 +167,30 @@ class _BottomNavigationState extends State<BottomNavigation>
         ));
   }
 
-  MaterialButton bottomNavIcon({
+  Widget bottomNavIcon({
     name,
     number,
     svgImage,
   }) {
-    return MaterialButton(
-        minWidth: 20,
+    return IconButton(
+        // minWidth: 1,
         onPressed: () {
           setState(() {
             _selectedIndex = number;
           });
         },
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        icon: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           RadiantGradientMask(
             isGrey: _selectedIndex == number ? false : true,
             child: SvgPicture.asset(svgImage ?? 'assets/svg/homeicon.svg',
-                height: 20,
+                height: 18,
                 fit: BoxFit.fill,
                 color: iconsColor,
                 semanticsLabel: 'A red up arrow'),
           ),
           _selectedIndex == number
               ? Padding(
-                  padding: const EdgeInsets.only(top: 3.0),
+                  padding: const EdgeInsets.only(top: 2.0),
                   child: Text(name,
                       style: TextStyle(
                         color:

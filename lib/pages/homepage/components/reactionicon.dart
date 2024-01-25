@@ -7,6 +7,7 @@ class ReactionIcon extends StatelessWidget {
   double? iconHeight;
   bool? withMarginLeft;
   String? text;
+  Color? iconColor;
   final VoidCallback onClick;
 
   ReactionIcon({
@@ -16,6 +17,7 @@ class ReactionIcon extends StatelessWidget {
     this.text,
     this.withMarginLeft = false,
     this.iconHeight,
+    this.iconColor,
   }) : super(key: key);
 
   @override
@@ -29,7 +31,7 @@ class ReactionIcon extends StatelessWidget {
             child: SvgPicture.asset(iconUrl,
                 height: iconHeight ?? 21,
                 // fit: BoxFit.fill,
-                color: myhomepageBlue,
+                color: iconColor ?? myhomepageBlue,
                 semanticsLabel: 'A red up arrow'),
           ),
           Text(text ?? ''),

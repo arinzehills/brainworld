@@ -1,5 +1,6 @@
 import 'package:brainworld/components/drawer.dart';
 import 'package:brainworld/components/myappbar.dart';
+import 'package:brainworld/components/no_items_widget.dart';
 import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
@@ -25,6 +26,7 @@ class Polls extends StatefulWidget {
 class _PollsState extends State<Polls> {
   late Socket socket;
   var user;
+  bool loading = false;
   List<PollsModel> polls = [];
   PollsController pollsListController = PollsController();
 
@@ -33,20 +35,22 @@ class _PollsState extends State<Polls> {
     super.initState();
     getUserFromStorage();
     socketServer();
+    setState(() => {loading = true});
     socket.emit('pollReaction', {
       'pollReaction': {'reactionType': 'none'}
     });
     socket.on('getAllPolls', (allPolls) {
       print('allPollssss up');
       for (var poll in allPolls['polls']) {
-        print(poll);
         if (this.mounted) {
-          setState(
-              () => {pollsListController.polls.add(PollsModel.fromJson(poll))});
+          setState(() => {
+                pollsListController.polls.add(PollsModel.fromJson(poll)),
+              });
         }
       }
       // socket.close();
     });
+    setState(() => {loading = false});
   }
 
   getUserFromStorage() async {
@@ -75,8 +79,6 @@ class _PollsState extends State<Polls> {
   void getPollss() {
     socket.emit('pollReaction', {'pollReaction': 'none'});
     socket.on('getAllPolls', (allPolls) {
-      // print(allPolls);
-
       for (var user in allPolls) {
         // users.add(_users);
         if (this.mounted) {}
@@ -86,8 +88,6 @@ class _PollsState extends State<Polls> {
   }
 
   Future<void> votePoll(PollsModel poll, option) async {
-    print(poll.id);
-
     socket.emit('pollReaction', {
       'pollReaction': {
         'reactionType': 'vote',
@@ -101,28 +101,30 @@ class _PollsState extends State<Polls> {
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
-
     return Scaffold(
         drawer: MyDrawer(),
         appBar: MyAppMenuBar(title: 'Polls'),
-        body: pollsListController.polls.length == 0
+        body: loading
             ? buildSkeleton()
             : Obx(
-                () => ListView.builder(
-                  itemCount: pollsListController.polls.length,
-                  shrinkWrap: true,
-                  padding: EdgeInsets.only(top: 16),
-                  physics: ScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    if (pollsListController.polls.length < 1) {
-                      return Chat().buildNoChats("No Polls", size);
-                    } else {
-                      return Container(
-                        child: buildPoll(pollsListController.polls[index]),
-                      );
-                    }
-                  },
-                ),
+                () => pollsListController.polls.length == 0
+                    ? NoItemsWidget(message: 'No available polls now')
+                    : ListView.builder(
+                        itemCount: pollsListController.polls.length,
+                        shrinkWrap: true,
+                        padding: EdgeInsets.only(top: 16),
+                        physics: ScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          if (pollsListController.polls.length < 1) {
+                            return Chat().buildNoChats("No Polls", size);
+                          } else {
+                            return Container(
+                              child:
+                                  buildPoll(pollsListController.polls[index]),
+                            );
+                          }
+                        },
+                      ),
               ),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
@@ -142,8 +144,6 @@ class _PollsState extends State<Polls> {
   }
 
   Widget buildPoll(PollsModel poll) {
-    print('poll.user_id');
-    print(poll.user_id);
     return Column(
       children: [
         Padding(
@@ -181,15 +181,12 @@ class _PollsState extends State<Polls> {
     );
   }
 
-  ListView buildOptionsList(PollsModel poll) {
-    // print(options[0]);
-
+  Widget buildOptionsList(PollsModel poll) {
     return ListView.builder(
       itemCount: poll.options.length,
       itemBuilder: (context, index) {
         bool hasVoted = poll.options[index].votes.contains(user.id);
-        print('voted At');
-        print(poll);
+        print('poll options');
         return GestureDetector(
           onTap: () {
             votePoll(poll, poll.options[index]);
@@ -207,8 +204,8 @@ class _PollsState extends State<Polls> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(poll.options[index].option),
-                    Text(poll.options[index].option),
+                    Text(poll.options[index].option['option']),
+                    Text(poll.options[index].option['option']),
                   ],
                 ),
               ),
@@ -225,7 +222,7 @@ class _PollsState extends State<Polls> {
                     ),
                     borderRadius:
                         BorderRadius.horizontal(left: Radius.circular(10))),
-                child: Constants.myText(poll.options[index].option,
+                child: Constants.myText(poll.options[index].option['option'],
                     color: hasVoted ? Colors.white : Colors.white),
               ),
             ],

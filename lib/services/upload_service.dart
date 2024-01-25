@@ -136,7 +136,10 @@ class UploadService {
     request.fields['usersId'] = user.id;
     request.headers['x-access-token'] = user.token!;
     request.fields['title'] = bookModel.title;
+    request.fields['author'] = bookModel.author!;
+    request.fields['description'] = bookModel.description!;
     request.fields['category'] = bookModel.category!;
+    request.fields['copyType'] = bookModel.copyType!;
     request.fields['price'] = bookModel.price;
     request.fields['filename'] = bookModel.filename!;
     request.fields['createdAt'] = DateTime.now().toString();

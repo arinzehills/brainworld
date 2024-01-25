@@ -23,7 +23,8 @@ class AuthService extends ChangeNotifier {
 
   final liverurl = '$generalUrl/';
   postData(data, apiUrl) async {
-    print('dataup' + data.toString());
+    // print('general' + generalUrl);
+    // print('dataup' + data.toString());
     var fullUrl = liverurl + apiUrl;
     print(fullUrl);
     return await http.post(
@@ -98,8 +99,8 @@ class AuthService extends ChangeNotifier {
     var streamedResponse = await request.send();
     var response = await http.Response.fromStream(streamedResponse);
 
-    print(response.body);
-    return response;
+    // print(response.body);
+    return setUserToStorage(response, false);
   }
 
   Future<User?> getAUser(userId) async {
@@ -109,8 +110,7 @@ class AuthService extends ChangeNotifier {
     var user = await AuthService().getuserFromStorage();
     var data = {'token': user!.token, 'user_id': userId};
     var response = await AuthService().postData(data, 'getAUser');
-    //var datar=jsonDecode(response);
-    print(response.body);
+
     var responseData = json.decode(response.body);
     var postMap = responseData['_id'];
 
@@ -143,6 +143,8 @@ class AuthService extends ChangeNotifier {
 
   setUserToStorage(response, bool newUser) async {
     var body = json.decode(response.body);
+    print('body');
+    print(body);
     if (body['success'] == true) {
       SharedPreferences localStorage = await SharedPreferences.getInstance();
       await localStorage.setString('user', json.encode(body['user']));
@@ -180,19 +182,19 @@ class AuthService extends ChangeNotifier {
     SharedPreferences localStorage = await SharedPreferences.getInstance();
 
     var userString = localStorage.getString('user');
-
     if (userString == null) {
       return null;
+    } else {
+      var userJson = json.decode(userString);
+      User user = User.fromJson(userJson);
+
+      var userHere = User.fromJson(userJson);
+      print(userHere.email);
+      _user = userHere;
+      print(_user!.email);
+      notifyListeners();
+      return user;
     }
-    var userJson = json.decode(userString);
-    User user = User.fromJson(userJson);
-    print('userJson run');
-    var userHere = User.fromJson(userJson);
-    print(userHere.email);
-    _user = userHere;
-    print(_user!.email);
-    notifyListeners();
-    return user;
   }
 
   _setHeader() => <String, String>{

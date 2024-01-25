@@ -34,6 +34,8 @@ class _MyHomePageState extends State<MyHomePage> {
   late Socket socket;
   String commenttoShow = '';
   List<PostsModel> _post_data = [];
+  bool hasError = false;
+
   void setStateIfMounted(f) {
     if (mounted) setState(f);
   }
@@ -52,7 +54,7 @@ class _MyHomePageState extends State<MyHomePage> {
     });
     socket.on('getAllPost', (allPosts) {
       chatUsersListController.allPost.clear();
-      print(allPosts['message']);
+
       for (var post in allPosts['posts']) {
         setStateIfMounted(() {
           chatUsersListController.allPost.add(PostsModel.fromJson(post));
@@ -70,13 +72,13 @@ class _MyHomePageState extends State<MyHomePage> {
       });
       socket.connect();
       socket.on('connect', (data) => print('Connected:' + socket.id!));
-      socket.on('connect_error',
-          (error) => print('Connnection Error:' + error.message.toString()));
+      socket.on(
+          'connect_error', (error) => print('Connnection Error:' + error));
       socket.on(
           'error',
           (error) => {
-                print('Whaat is the error'),
-                print(error),
+                // print('Whaat is the error'),
+                // print(error),
               });
     } catch (e) {
       print(e.toString());
@@ -91,8 +93,6 @@ class _MyHomePageState extends State<MyHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // print('users');
-
     // print(chatUsersListController.allPost.length);
     return Scaffold(
       drawer: MyDrawer(),
@@ -120,35 +120,40 @@ class _MyHomePageState extends State<MyHomePage> {
               alignment: WrapAlignment.center,
               children: <Widget>[
                 Obx(
-                  () => chatUsersListController.allPost.length == 0
-                      ? Loading()
-                      : ListView.builder(
-                          itemCount: chatUsersListController.allPost.length,
-                          shrinkWrap: true,
-                          reverse: true,
-                          padding: EdgeInsets.only(top: 10, bottom: 10),
-                          physics: BouncingScrollPhysics(),
-                          itemBuilder: (context, index) {
-                            return GestureDetector(
-                              onTap: () {
-                                Get.to(Obx(() => PostDetail(
+                  () => hasError
+                      ? Container()
+                      : chatUsersListController.allPost.length == 0
+                          ? Container(
+                              height: size(context).height * 0.7,
+                              child: Loading())
+                          : ListView.builder(
+                              itemCount: chatUsersListController.allPost.length,
+                              shrinkWrap: true,
+                              reverse: true,
+                              padding: EdgeInsets.only(top: 10, bottom: 10),
+                              physics: BouncingScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                return GestureDetector(
+                                  onTap: () {
+                                    Get.to(Obx(() => PostDetail(
+                                          socket: socket,
+                                          post: chatUsersListController
+                                              .allPost[index],
+                                        )));
+                                  },
+                                  child: Obx(
+                                    () => CoursesTile(
+                                      // post: snapshot.data[index],
                                       socket: socket,
                                       post: chatUsersListController
                                           .allPost[index],
-                                    )));
+                                      courseIndex: index,
+                                      postsController: chatUsersListController,
+                                    ),
+                                  ),
+                                );
                               },
-                              child: Obx(
-                                () => CoursesTile(
-                                  // post: snapshot.data[index],
-                                  socket: socket,
-                                  post: chatUsersListController.allPost[index],
-                                  courseIndex: index,
-                                  postsController: chatUsersListController,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                            ),
                 ),
                 // TextButton(
                 //     onPressed: () {

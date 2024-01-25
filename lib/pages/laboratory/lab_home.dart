@@ -168,6 +168,8 @@ class _LabHomeState extends State<LabHome> {
 }
 
 Widget labItem({title, gradient, icon, onTap}) => Column(
+      // crossAxisAlignment: WrapCrossAlignment.start,
+      // runAlignment: WrapAlignment.start,
       children: [
         GestureDetector(
           onTap: onTap,
@@ -188,7 +190,9 @@ Widget labItem({title, gradient, icon, onTap}) => Column(
         ),
         Text(
           title ?? 'data',
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.clip,
           style: TextStyle(fontWeight: FontWeight.w600),
-        )
+        ),
       ],
     );

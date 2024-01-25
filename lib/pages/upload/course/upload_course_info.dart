@@ -265,6 +265,7 @@ class _UploadCourseInfoState extends State<UploadCourseInfo> {
                 child: Center(
                     child: MyButton(
                   placeHolder: 'CONTINUE',
+                  height: 53,
                   isGradientButton: true,
                   gradientColors: myblueGradient,
                   pressed: () {
