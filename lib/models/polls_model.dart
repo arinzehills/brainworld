@@ -53,12 +53,12 @@ class PollsModel {
 
   factory PollsModel.fromJson(Map<String, dynamic> json) {
     List<Option> optionsArr = [];
-    print("json['options']");
-    print(json['options']);
+    // print("json['options']");
+    // print(json['options']);
     json['options'].forEach((option) {
       optionsArr.add(new Option.fromJson(option));
-      print('v');
-      print(option);
+      // print('v');
+      // print(option);
     });
     return PollsModel(
       id: json["_id"],

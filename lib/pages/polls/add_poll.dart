@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:brainworld/components/bottomnavigation.dart';
+import 'package:brainworld/pages/polls/polls.dart';
 import 'package:brainworld/services/polls_service.dart';
 import 'package:path/path.dart' as Path;
 import 'package:brainworld/components/my_button.dart';
@@ -26,8 +27,8 @@ class _AddPollState extends State<AddPoll> {
   String imagename = '';
   String question = '';
   List options = [
-    {'image': '', 'option': ''},
-    {'image': '', 'option': ''},
+    {'image': '', 'value': ''},
+    {'image': '', 'value': ''},
   ];
 
   var error = '';
@@ -46,7 +47,7 @@ class _AddPollState extends State<AddPoll> {
                 )),
               ),
               size: size(context),
-              height: size(context).height * 0.21),
+              height: size(context).height * 0.22),
           Constants.topMargin(30),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -89,7 +90,7 @@ class _AddPollState extends State<AddPoll> {
                                       ? 'Please Input an option'
                                       : null,
                                   onChanged: (val) => setState(
-                                      () => options[index]['option'] = val),
+                                      () => options[index]['value'] = val),
                                   decoration: InputDecoration(
                                       labelText: 'Choice ${index + 1}',
                                       border: OutlineInputBorder(
@@ -128,7 +129,9 @@ class _AddPollState extends State<AddPoll> {
                                   ),
                                 ),
                                 onPressed: () {
-                                  setState(() => {options.add('')});
+                                  setState(() => {
+                                        options.add({'image': '', 'value': ''})
+                                      });
                                 },
                               )
                           ],
@@ -150,8 +153,8 @@ class _AddPollState extends State<AddPoll> {
                           print(response);
                           if (response['success'] == true) {
                             Navigator.pop(context);
-                            snackBar(BottomNavigation(), context,
-                                'Logged in successfully');
+                            snackBar(
+                                Polls(), context, 'Added Poll successfully');
                           } else {
                             setState(() => error = response['message']);
                           }

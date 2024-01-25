@@ -30,26 +30,17 @@ class _PollsState extends State<Polls> {
   List<PollsModel> polls = [];
   PollsController pollsListController = PollsController();
 
+  void setStateIfMounted(f) {
+    if (mounted) setState(f);
+  }
+
   @override
   void initState() {
     super.initState();
     getUserFromStorage();
     socketServer();
     setState(() => {loading = true});
-    socket.emit('pollReaction', {
-      'pollReaction': {'reactionType': 'none'}
-    });
-    socket.on('getAllPolls', (allPolls) {
-      print('allPollssss up');
-      for (var poll in allPolls['polls']) {
-        if (this.mounted) {
-          setState(() => {
-                pollsListController.polls.add(PollsModel.fromJson(poll)),
-              });
-        }
-      }
-      // socket.close();
-    });
+    getPollss();
     setState(() => {loading = false});
   }
 
@@ -77,21 +68,29 @@ class _PollsState extends State<Polls> {
   }
 
   void getPollss() {
-    socket.emit('pollReaction', {'pollReaction': 'none'});
+    socket.emit('pollReaction', {
+      'pollReaction': {'reactionType': 'none'}
+    });
     socket.on('getAllPolls', (allPolls) {
-      for (var user in allPolls) {
-        // users.add(_users);
-        if (this.mounted) {}
+      pollsListController.polls.clear();
+
+      print('allPollssss up');
+      for (var poll in allPolls['polls']) {
+        print("poll['totalVotes']");
+        print(poll['totalVotes']);
+        setStateIfMounted(() {
+          pollsListController.polls.add(PollsModel.fromJson(poll));
+        });
       }
       // socket.close();
     });
   }
 
-  Future<void> votePoll(PollsModel poll, option) async {
+  Future<void> votePoll(PollsModel poll, Option option) async {
     socket.emit('pollReaction', {
       'pollReaction': {
         'reactionType': 'vote',
-        // 'option': option,
+        'option': option.option,
         'user_id': user.id,
         'poll_id': poll.id,
       }
@@ -165,7 +164,7 @@ class _PollsState extends State<Polls> {
                     height: 300,
                     constraints: BoxConstraints(minHeight: 230),
                     child: buildOptionsList(poll)),
-                Text('Total Votes:${poll.options.length}')
+                Text('Total Votes:${poll.totalVotes}')
               ],
             ),
           ),
@@ -182,11 +181,16 @@ class _PollsState extends State<Polls> {
   }
 
   Widget buildOptionsList(PollsModel poll) {
+    int totalVotes = int.parse(poll.totalVotes!);
     return ListView.builder(
       itemCount: poll.options.length,
       itemBuilder: (context, index) {
         bool hasVoted = poll.options[index].votes.contains(user.id);
-        print('poll options');
+        int optionVotes = poll.options[index].votes.length;
+        double percentage =
+            totalVotes > 0 ? (optionVotes / totalVotes) * 100 : 0;
+        // print('poll options');
+        // print(poll.options[index].votes);
         return GestureDetector(
           onTap: () {
             votePoll(poll, poll.options[index]);
@@ -194,24 +198,17 @@ class _PollsState extends State<Polls> {
           child: Stack(
             children: [
               Container(
-                height: 70,
+                height: 60,
                 padding: EdgeInsets.symmetric(vertical: 25, horizontal: 10),
                 width: size(context).width,
                 margin: EdgeInsets.symmetric(vertical: 5, horizontal: 5),
                 decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10)),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(poll.options[index].option['option']),
-                    Text(poll.options[index].option['option']),
-                  ],
-                ),
               ),
               Container(
-                height: 70,
-                width: 0.3 * size(context).width,
+                height: 60,
+                width: size(context).width * percentage / 100,
                 padding: EdgeInsets.symmetric(vertical: 25, horizontal: 10),
                 margin: EdgeInsets.symmetric(vertical: 5, horizontal: 5),
                 decoration: BoxDecoration(
@@ -220,11 +217,27 @@ class _PollsState extends State<Polls> {
                           ? myblueGradient
                           : [Colors.transparent, Colors.transparent],
                     ),
-                    borderRadius:
-                        BorderRadius.horizontal(left: Radius.circular(10))),
-                child: Constants.myText(poll.options[index].option['option'],
-                    color: hasVoted ? Colors.white : Colors.white),
+                    borderRadius: BorderRadius.horizontal(
+                        left: Radius.circular(10),
+                        right: Radius.circular(percentage == 100.0 ? 10 : 0))),
               ),
+              Align(
+                  alignment: Alignment.center,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 17, horizontal: 20),
+                    width: size(context).width,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Constants.myText(poll.options[index].option['value'],
+                            color: hasVoted ? Colors.white : null),
+                        if (hasVoted)
+                          Constants.myText(
+                            '${percentage.toStringAsFixed(1)}%',
+                          ),
+                      ],
+                    ),
+                  )),
             ],
           ),
         );
