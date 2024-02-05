@@ -3,67 +3,49 @@ import 'package:brainworld/components/utilities_widgets/mydate_formatter.dart';
 class OrderInfo {
   // final String role;
 
-  final String user_id; //owner of course
-  final String order_id;
-  final String post_id;
-  final String current_user_id;
-  final String current_user_name;
-  final String email;
-  final String? phone;
-  final String? address;
-  final String title;
-  final String orderType; //either course or book
-  final String? orderOn;
-  final String price;
+  final String? order_id;
+  final String user_id; //buyer of course/item
+  final Map<String, dynamic> userInfo; //address email, etc
+
+  final List items;
+  final String totalPrice;
+  final String? orderType; //either course or book
+  final String? createdAt;
 
   // final String? profilePhoto;
 
   OrderInfo({
+    this.order_id,
     required this.user_id,
-    required this.order_id,
-    required this.post_id,
-    required this.current_user_id,
-    required this.current_user_name,
-    required this.email,
-    this.address,
-    this.phone,
-    required this.title, //title of the course
-    required this.orderType, //title of the course
-    required this.price,
-    this.orderOn,
+    required this.userInfo,
+    // required this.orderType, //title of the course
+    required this.items,
+    required this.totalPrice,
+    this.orderType,
+    this.createdAt,
     // this.profilePhoto
   });
   static OrderInfo fromJson(Map<String, dynamic> json) => OrderInfo(
         order_id: json['order_id'],
         user_id: json['user_id'],
-        current_user_id: json['current_user_id'],
-        post_id: json['post_id'],
-        current_user_name: json['current_user_name'],
-        email: json['email'],
-        address: json['address'],
-        // profilePhoto: json['profilePhotoUrl'],
-        phone: json['phone'],
-        title: json['title'],
-        price: json['price'],
-        orderType: json['orderType'],
-        orderOn: MyDateFormatter.dateFormatter(
+        userInfo: json['userInfo'],
+        items: json['items'],
+        totalPrice: json['totalPrice'],
+        orderType: json[
+            'orderType'], //book or course or all or classroom subscription, library purchase
+        createdAt: MyDateFormatter.dateFormatter(
           datetime:
-              DateTime.parse(json['orderedOn'] ?? '2022-11-02 19:10:31.998691'),
+              DateTime.parse(json['createdAt'] ?? '2022-11-02 19:10:31.998691'),
         ),
       );
 
   Map<String, dynamic> toJson() => {
-        'user_id': user_id,
         'order_id': order_id,
-        'current_user_id': current_user_id,
-        'post_id': post_id,
+        'user_id': user_id,
+        'userInfo': userInfo,
+        'totalPrice': totalPrice,
+        'items': items,
         'orderType': orderType,
-        'current_user_name': current_user_name,
-        'email': email,
-        'phone': phone,
-        'address': address,
-        'title': title,
-        'price': price,
-        "orderOn": DateTime.now().toString()
+        "createdAt": DateTime.now().toString()
       };
 }

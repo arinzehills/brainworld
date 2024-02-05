@@ -9,11 +9,13 @@ class ExamQuestionModel {
   // String user_id; //examsID
   String? question; //this is the user placing order
   String? answer;
+  String? selectedAnswer;
   List options;
   ExamQuestionModel({
     this.id,
     this.question,
     this.answer,
+    this.selectedAnswer,
     required this.options,
   });
 
@@ -23,6 +25,7 @@ class ExamQuestionModel {
       question: json["question"],
       options: json["options"],
       answer: json["answer"],
+      // selected: json["selected"],
     );
   }
 

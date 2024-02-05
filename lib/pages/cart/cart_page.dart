@@ -5,6 +5,7 @@ import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/pages/checkout/checkout.dart';
+import 'package:brainworld/pages/checkout/checkout_summary.dart';
 import 'package:brainworld/services/cart_service.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
@@ -105,9 +106,7 @@ class _MyCartWidgetState extends State<MyCartWidget> {
                           gradient: LinearGradient(
                             colors: [myhomepageBlue, myhomepageLightBlue],
                           ))),
-                  SizedBox(
-                    width: 60,
-                  ),
+                  SizedBox(width: 60),
                   TextButton(
                     style: TextButton.styleFrom(
                       backgroundColor: myhomepageBlue,
@@ -121,7 +120,7 @@ class _MyCartWidgetState extends State<MyCartWidget> {
                     },
                     child: Text(
                       'Empty cart',
-                      style: TextStyle(color: myhomepageBlue),
+                      style: TextStyle(color: white),
                     ),
                   ),
                   RadiantGradientMask(
@@ -201,7 +200,8 @@ class _MyCartWidgetState extends State<MyCartWidget> {
                           widthRatio: 0.4,
                           isOval: true,
                           pressed: () {
-                            MyNavigate.navigatejustpush(Checkout(), context);
+                            MyNavigate.navigatejustpush(
+                                CheckoutSummary(), context);
                           },
                           isGradientButton: true,
                           gradientColors: myOrangeGradientTransparent,
@@ -242,7 +242,7 @@ class _MyCartWidgetState extends State<MyCartWidget> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
             ProfileUserWidget(
-              userId: cartItems[index].user_id,
+              userId: cartItems[index].item_user_id,
               // isUtilityType: true,
               isCircular: false,
               imageUrl: cartItems[index].imageUrl,

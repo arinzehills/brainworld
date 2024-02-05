@@ -1,4 +1,4 @@
-class User {
+class LabIntro {
   // final String role;
 
   final String id;
@@ -10,7 +10,7 @@ class User {
   // final String? password;
   String? assignments;
 
-  User({
+  LabIntro({
     required this.id,
     required this.title,
     required this.explanation,
@@ -19,7 +19,7 @@ class User {
     // this.password,
     this.assignments,
   });
-  static User fromJson(Map<String, dynamic> json) => User(
+  static LabIntro fromJson(Map<String, dynamic> json) => LabIntro(
         id: json['_id'],
         title: json['title'],
         explanation: json['explanation'],

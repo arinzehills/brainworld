@@ -1,3 +1,4 @@
+import 'package:brainworld/components/my_button.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/models/exam_model.dart';
@@ -52,8 +53,7 @@ class _ExamsPageState extends State<ExamsPage> {
       extendBodyBehindAppBar: true,
       body: Consumer<ExamsProvider>(builder: (context, examsProvider, child) {
         List<ExamQuestionModel> questions = examsProvider.questions;
-        print('questions for providers');
-        print(questions);
+
         return Container(
           // color: Color.fromRGBO(15, 19, 55, 1),
           padding: EdgeInsets.symmetric(
@@ -66,7 +66,11 @@ class _ExamsPageState extends State<ExamsPage> {
                     Text.rich(TextSpan(
                         text: 'Question',
                         style: TextStyle(color: Colors.blueGrey, fontSize: 30),
-                        children: [TextSpan(text: '/${questions.length}')])),
+                        children: [
+                          TextSpan(
+                              text:
+                                  ' ${examsProvider.questionNumber} / ${questions.length}')
+                        ])),
                     Divider(
                       thickness: 1.5,
                     ),
@@ -77,13 +81,46 @@ class _ExamsPageState extends State<ExamsPage> {
                       itemCount: questions.length,
                       // physics: NeverScrollableScrollPhysics(),
                       controller: _pageController,
-                      onPageChanged: (index) {},
+                      onPageChanged: (index) {
+                        examsProvider.updateQuestionNumber(index);
+                      },
                       itemBuilder: (ctx, index) {
                         var question = questions[index];
-                        return QuestionCard(question: question);
+                        return QuestionCard(
+                          question: question,
+                          questionIndex: index,
+                        );
                         // return Container();
                       },
                     )),
+                    Constants.topMargin(19),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        MyButton(
+                          placeHolder: 'Back',
+                          pressed: () {
+                            _pageController.previousPage(
+                                duration: Duration(seconds: 1),
+                                curve: Curves.linearToEaseOut);
+                          },
+                          widthRatio: 0.25,
+                          gradientColors: myOrangeGradientTransparent,
+                        ),
+                        MyButton(
+                            widthRatio: 0.25,
+                            gradientColors: myOrangeGradientTransparent,
+                            placeHolder:
+                                examsProvider.questionNumber == questions.length
+                                    ? "Finish"
+                                    : 'Next',
+                            pressed: () {
+                              _pageController.nextPage(
+                                  duration: Duration(seconds: 1),
+                                  curve: Curves.linearToEaseOut);
+                            }),
+                      ],
+                    )
                   ],
                 ),
               ),

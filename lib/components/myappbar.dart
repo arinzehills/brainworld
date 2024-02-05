@@ -13,6 +13,7 @@ class MyAppMenuBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.imageUrl,
     this.iconsColor,
+    bool isBackButton = false,
     this.showRightIcons = true,
   }) : super(key: key);
 

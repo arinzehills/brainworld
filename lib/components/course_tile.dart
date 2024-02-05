@@ -4,6 +4,7 @@ import 'package:brainworld/components/bottomnavcomponents/bottomnavcomponents.da
 import 'package:brainworld/components/comment_fieldbox.dart';
 import 'package:brainworld/components/my_cachednetwork_image.dart';
 import 'package:brainworld/components/profile_user_widget.dart';
+import 'package:brainworld/components/utilities_widgets/mybottommodals.dart';
 import 'package:brainworld/components/utilities_widgets/mydialogs.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
@@ -108,7 +109,7 @@ class _CoursesTileState extends State<CoursesTile> {
                             onTap: () {
                               // widget.post.postType == 'course'
                               //     ?
-                              seeDetailsModalBottomSheet(
+                              courseDetailsBottomSheet(
                                   context: context,
                                   socket: widget.socket,
                                   postsController: widget.postsController!,

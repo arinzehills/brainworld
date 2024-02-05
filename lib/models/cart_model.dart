@@ -10,47 +10,46 @@ String chatModelToJson(CartModel data) => json.encode(data.toJson());
 
 class CartModel {
   CartModel({
-    required this.user_id, //id of the person who made the post or has the book
-    this.current_user_id,
-    required this.post_id,
+    required this.item_user_id, //id of the person who made the post or has the book
+    required this.item_id,
     required this.title,
     required this.price,
-    required this.postType,
+    required this.itemType,
     this.imageUrl,
-    this.orderedOn,
+    this.postedBy,
   });
 
-  String user_id; //this is the user that made the post
-  String? current_user_id; //this is the user placing order
-  String? post_id;
+  String item_user_id; //this is the user that made the post
+  String? current_item_user_id; //this is the user placing order
+  String? item_id;
   String title;
   String price;
-  String postType; //either course or book
+  String itemType; //either course or book
   String? imageUrl;
-  String? orderedOn;
+  String? postedBy;
 
   factory CartModel.fromJson(Map<String, dynamic> json) => CartModel(
-        user_id: json["user_id"],
-        current_user_id: json["current_user_id"],
-        post_id: json["post_id"],
-        title: json["title"],
-        price: json["price"] ?? '',
-        imageUrl: json["imageUrl"],
-        postType: json["postType"],
-        orderedOn: MyDateFormatter.dateFormatter(
-          datetime:
-              DateTime.parse(json['orderedOn'] ?? '2022-11-02 19:10:31.998691'),
-        ),
+      item_user_id: json["item_user_id"],
+      item_id: json["item_id"],
+      title: json["title"],
+      price: json["price"] ?? '',
+      imageUrl: json["imageUrl"],
+      itemType: json["itemType"],
+      postedBy: json["postedBy"]
+      // MyDateFormatter.dateFormatter(
+      //   datetime:
+      //       DateTime.parse(json['postedBy'] ?? '2022-11-02 19:10:31.998691'),
+      // ),
       );
 
   Map<String, dynamic> toJson() => {
-        "user_id": user_id,
-        "current_user_id": current_user_id,
-        "post_id": post_id,
+        "item_user_id": item_user_id,
+        "item_id": item_id,
         "title": title,
         "price": price,
         "imageUrl": imageUrl,
-        "orderedOn": DateTime.now().toString(),
-        "postType": postType,
+        // "postedBy": DateTime.now().toString(),
+        "postedBy": postedBy,
+        "itemType": itemType,
       };
 }

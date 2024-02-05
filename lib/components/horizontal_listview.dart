@@ -1,9 +1,8 @@
 import 'dart:io';
-
 import 'package:brainworld/components/my_cachednetwork_image.dart';
-
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
+import 'package:brainworld/components/utilities_widgets/mybottommodals.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/books_model.dart';
 import 'package:brainworld/models/cart_model.dart';
@@ -43,7 +42,6 @@ class _HorizontalListViewState extends State<HorizontalListView> {
   @override
   Widget build(BuildContext context) {
     // print('widget.categoryStr ' + widget.categoryStr.toString());
-
     return Container(
       child: StreamBuilder(
           stream: null,
@@ -66,16 +64,15 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                     physics: BouncingScrollPhysics(),
                     itemCount: widget.list.length,
                     itemBuilder: (context, index) {
-                      print(loading[1]);
                       String filename = widget.list[index].filename!;
                       BookModel book = widget.list[index];
                       CartModel cartModel = CartModel(
-                          user_id: book.usersId!,
-                          post_id: book.id,
+                          item_user_id: book.usersId!,
+                          item_id: book.id,
                           title: book.title,
                           price: book.price,
                           imageUrl: book.bookCoverImageURL,
-                          postType: 'book');
+                          itemType: 'book');
 
                       return Padding(
                           padding: const EdgeInsets.only(
@@ -84,9 +81,9 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                             onDoubleTap: () {}, //when double tap add to cart
                             onTap: () {
                               widget.pageType == 'books'
-                                  ? seeDetailsModalBottomSheet(
+                                  ? bookDetailsBottomSheet(
                                       context: context,
-                                      // course: course,
+                                      book: book,
                                       cartController: cartController)
                                   : openPDF(context, widget.list[index].bookURL,
                                       widget.list[index].filename, index);
@@ -136,10 +133,12 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                                         children: [
                                           Container(
                                             width: 95,
+                                            // height: 25,
+                                            // color: Colors.red,
                                             child: Text(
                                               widget.list[index].title ?? '',
                                               textAlign: TextAlign.left,
-                                              maxLines: 2,
+                                              maxLines: 1,
                                               style: TextStyle(
                                                   overflow:
                                                       TextOverflow.ellipsis,
@@ -147,11 +146,12 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                                             ),
                                           ),
                                           // Icon(
-                                          //     IconlyBold.delete,
-                                          //     color: Colors.red,
-                                          //     size: 12,
-                                          //   ),
-                                          widget.pageType == 'books'
+                                          //   IconlyBold.delete,
+                                          //   color: Colors.red,
+                                          //   size: 12,
+                                          // ),
+                                          widget.pageType == 'books' ||
+                                                  book.price != '0'
                                               ? GestureDetector(
                                                   onTap: () {
                                                     cartController
@@ -187,7 +187,7 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                                           padding:
                                               const EdgeInsets.only(left: 8.0),
                                           child: Text(
-                                            'N ${widget.list[index].price}',
+                                            '₦ ${widget.list[index].price}',
                                             style: TextStyle(
                                                 color: Colors.blueGrey,
                                                 fontWeight: FontWeight.w500),

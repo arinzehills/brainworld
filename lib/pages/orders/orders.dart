@@ -23,15 +23,30 @@ class Orders extends StatefulWidget {
 class _OrdersState extends State<Orders> {
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-        future: OrderService.getUserOrders(),
-        builder: (context, snapshot) {
-          print('snapshot.data');
-          var dataAsMap = snapshot.data as Map;
-          return Scaffold(
-            appBar: MyAppMenuBar(title: 'Your Orders'),
-            drawer: MyDrawer(),
-            body: SingleChildScrollView(
+    return Scaffold(
+      appBar: MyAppMenuBar(title: 'Your Orders'),
+      drawer: MyDrawer(),
+      body: FutureBuilder(
+          future: OrderService.getUserOrders(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return SingleChildScrollView(
+                child: Column(
+                  children: [
+                    buildLoader(),
+                    ListView.builder(
+                        itemCount: 10,
+                        shrinkWrap: true,
+                        padding: EdgeInsets.only(top: 35),
+                        itemBuilder: (context, index) {
+                          return buildLoader(isList: true);
+                        }),
+                  ],
+                ),
+              );
+            }
+            var dataAsMap = snapshot.data as Map;
+            return SingleChildScrollView(
                 child: Padding(
               padding: const EdgeInsets.all(23.0),
               child: Column(
@@ -54,82 +69,66 @@ class _OrdersState extends State<Orders> {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [myhomepageBlue, myhomepageLightBlue])),
-                    child: !snapshot.hasData
-                        ? buildLoader()
-                        : Column(
-                            children: [
-                              buildText('Total Spent'),
-                              buildText(dataAsMap['totalSpent'].toString(),
-                                  fontSize: 30.0),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Column(
-                                    children: [
-                                      buildText('On Courses'),
-                                      MyButton(
-                                        placeHolder:
-                                            dataAsMap['totalSpentOnCourses']
-                                                .toString(),
-                                        pressed: () {},
-                                        isOval: true,
-                                        isGradientButton: true,
-                                        widthRatio: 0.28,
-                                        height: 44,
-                                        fontSize: 15,
-                                        gradientColors:
-                                            myblueGradientTransparent,
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(
-                                    width: 10,
-                                  ),
-                                  Column(
-                                    children: [
-                                      buildText('On Books'),
-                                      MyButton(
-                                        placeHolder:
-                                            dataAsMap['totalSpentOnBooks']
-                                                .toString(),
-                                        isGradientButton: true,
-                                        isOval: true,
-                                        widthRatio: 0.28,
-                                        height: 44,
-                                        fontSize: 15,
-                                        pressed: () {},
-                                        gradientColors:
-                                            myOrangeGradientTransparent,
-                                      ),
-                                    ],
-                                  )
-                                ],
-                              )
-                            ],
-                          ),
+                    child: Column(
+                      children: [
+                        buildText('Total Spent'),
+                        buildText(dataAsMap['totalSpent'].toString(),
+                            fontSize: 30.0),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Column(
+                              children: [
+                                buildText('On Courses'),
+                                MyButton(
+                                  placeHolder: dataAsMap['totalSpentOnCourses']
+                                      .toString(),
+                                  pressed: () {},
+                                  isOval: true,
+                                  isGradientButton: true,
+                                  widthRatio: 0.28,
+                                  height: 44,
+                                  fontSize: 15,
+                                  gradientColors: myblueGradientTransparent,
+                                ),
+                              ],
+                            ),
+                            SizedBox(width: 10),
+                            Column(
+                              children: [
+                                buildText('On Books'),
+                                MyButton(
+                                  placeHolder:
+                                      dataAsMap['totalSpentOnBooks'].toString(),
+                                  isGradientButton: true,
+                                  isOval: true,
+                                  widthRatio: 0.28,
+                                  height: 44,
+                                  fontSize: 15,
+                                  pressed: () {},
+                                  gradientColors: myOrangeGradientTransparent,
+                                ),
+                              ],
+                            )
+                          ],
+                        )
+                      ],
+                    ),
                   ),
-                  !snapshot.hasData
-                      ? ListView.builder(
-                          itemCount: 10,
-                          shrinkWrap: true,
-                          padding: EdgeInsets.only(top: 35),
-                          itemBuilder: (context, index) {
-                            return buildLoader(isList: true);
-                          })
-                      : ListView.builder(
-                          itemCount: dataAsMap['orders'].length,
-                          shrinkWrap: true,
-                          padding: EdgeInsets.only(top: 35),
-                          itemBuilder: (context, index) {
-                            OrderInfo order =
-                                OrderInfo.fromJson(dataAsMap['orders'][index]);
-                            return whiteCardListWidget(order);
-                          }),
+                  ListView.builder(
+                      itemCount: dataAsMap['orders'].length,
+                      shrinkWrap: true,
+                      padding: EdgeInsets.only(top: 35),
+                      itemBuilder: (context, index) {
+                        OrderInfo order =
+                            OrderInfo.fromJson(dataAsMap['orders'][index]);
+                        return whiteCardListWidget(order);
+                      }),
                 ],
               ),
-            )),
-          );
-        });
+            ));
+          }),
+    );
   }
 
   Widget whiteCardListWidget(OrderInfo order) {
@@ -161,11 +160,13 @@ class _OrdersState extends State<Orders> {
             ProfileUserWidget(
               userId: order.user_id,
               // isUtilityType: true,
-              comment: order.title,
-              subTitle: order.orderOn,
+              // comment: order.createdAt,
+              imageUrl:
+                  order.items.length != 0 ? order.items[0]['imageUrl'] : null,
+              subTitle: order.createdAt,
               isCircular: false,
               containerWidthRatio: 0.73,
-              withGapBwText: true,
+              // withGapBwText: true,
               imageHeight: 60,
               showbgColor: false,
               imageWidth: 60,
@@ -175,7 +176,7 @@ class _OrdersState extends State<Orders> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Text(
-                  order.price,
+                  order.totalPrice,
                   style: TextStyle(
                     fontSize: 13, color: myhomepageBlue,
                     // fontWeight: widget.isMessageRead?FontWeight.bold:FontWeight.normal
@@ -189,14 +190,15 @@ class _OrdersState extends State<Orders> {
                       gradient:
                           LinearGradient(colors: myblueGradientTransparent)),
                   child: Center(
-                      child: SvgPicture.asset(
-                    order.orderType == 'course'
-                        ? 'assets/svg/gragicon.svg'
-                        : 'assets/svg/booksicon.svg',
-                    height: 10,
-                    // fit: BoxFit.fill,
-                    color: Colors.white,
-                  )),
+                      //     child: SvgPicture.asset(
+                      //   order.orderType == 'course'
+                      //       ? 'assets/svg/gragicon.svg'
+                      //       : 'assets/svg/booksicon.svg',
+                      //   height: 10,
+                      //   // fit: BoxFit.fill,
+                      //   color: Colors.white,
+                      // )
+                      ),
                 )
               ],
             )

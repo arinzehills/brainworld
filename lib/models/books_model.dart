@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:brainworld/components/utilities_widgets/mydate_formatter.dart';
+
 BookModel BookModelFromJson(String str) => BookModel.fromJson(json.decode(str));
 
 String BookModelToJson(BookModel data) => json.encode(data.toJson());
@@ -45,17 +47,21 @@ class BookModel {
         bookCoverImageURL: json["bookCoverImageURL"],
         bookURL: json["bookURL"],
         filename: json["filename"], //wether file or image
-        createdAt: json["createdAt"],
+        createdAt: MyDateFormatter.dateFormatter(
+          datetime:
+              DateTime.parse(json['createdAt'] ?? '2022-11-02 19:10:31.998691'),
+        ),
       );
 
   Map<String, dynamic> toJson() => {
         "id": id,
         "usersId": usersId,
         "title": title,
-        "description": description,
         "author": author,
-        "copyType": copyType,
+        "description": description,
         "category": category,
+        "price": price,
+        "copyType": copyType,
         "bookCoverImageURL": bookCoverImageURL,
         "bookURL": bookURL,
         "filename": filename,

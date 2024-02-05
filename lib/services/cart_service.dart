@@ -60,21 +60,4 @@ class CartService extends GetxController {
         (value, element) => value + element,
       )
       .toString();
-
-  static void purchaseCourse(cartItems, context) {
-    for (var i = 0; i < cartItems.length; i++) {
-      var order_id = generateRandomString(3) + DateTime.now().toIso8601String();
-      OrderInfo order = OrderInfo(
-          order_id: order_id,
-          user_id: cartItems[i].user_id,
-          current_user_id: user(context).id,
-          post_id: cartItems[i].post_id!,
-          orderType: cartItems[i].postType,
-          current_user_name: user(context).full_name,
-          email: user(context).email,
-          title: cartItems[i].title,
-          price: cartItems[i].price);
-      AuthService().postData(order.toJson(), 'payment/orderItem');
-    }
-  }
 }

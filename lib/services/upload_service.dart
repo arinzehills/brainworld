@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:brainworld/constants/api_utils_constants.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/models/books_model.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:http/http.dart' as http;
@@ -151,6 +152,18 @@ class UploadService {
     print(response.body);
     print(response.statusCode);
     return response;
+  }
+
+  Future deleteBook(BookModel book) async {
+    var user = await AuthService().getuserFromStorage();
+
+    var response = await AuthService().postData(
+        {'book_id': book.id}, 'upload/deleteBook?token=' + user!.token!);
+    var responseData = json.decode(response.body);
+    print('responseData');
+    Constants.showTaost(
+        msg: responseData['message'],
+        bgcolor: responseData['success'] ? success : danger);
   }
 
   Future getUserBooks() async {

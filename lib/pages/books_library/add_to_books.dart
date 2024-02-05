@@ -210,11 +210,7 @@ class _AddToBooksState extends State<AddToBooks> {
                             // print(body);
                             print(body['success']);
                             if (body['success']) {
-                              snackBar(
-                                  BottomNavigation(
-                                    index: 4,
-                                  ),
-                                  context,
+                              snackBar(BottomNavigation(index: 4), context,
                                   body['message']);
                             } else {
                               setState(() => loading = false);

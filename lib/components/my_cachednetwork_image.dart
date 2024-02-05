@@ -9,8 +9,14 @@ class MyCachedNetworkImage extends StatefulWidget {
   final double? height;
   final double? width;
   final bool isProfile;
+  final bool withCover;
   const MyCachedNetworkImage(
-      {Key? key, this.imgUrl, this.height, this.width, this.isProfile = false})
+      {Key? key,
+      this.imgUrl,
+      this.height,
+      this.withCover = true,
+      this.width,
+      this.isProfile = false})
       : super(key: key);
 
   @override
@@ -31,26 +37,29 @@ class _MyCachedNetworkImageState extends State<MyCachedNetworkImage> {
           ),
         );
       },
-      child: CachedNetworkImage(
+      child: Container(
         width: widget.height ?? 120,
         height: widget.width ?? 100,
-        fit: BoxFit.cover,
-        imageUrl: widget.imgUrl ??
-            "https://res.cloudinary.com/djsk1t9zp/image/upload/v1666397804/Books/haqv1lanbute2lb55w69.png",
-        progressIndicatorBuilder: (context, url, downloadProgress) => SizedBox(
-          width: 10,
-          height: 10,
-          child: CircularProgressIndicator(
-              strokeWidth: 5,
-              color: myhomepageBlue,
-              value: downloadProgress.progress),
-        ),
-        errorWidget: (context, url, error) => Container(
-          color: widget.isProfile ? Colors.black.withOpacity(0.04) : null,
-          child: Icon(
-            widget.isProfile ? IconlyBold.profile : Icons.error,
-            size: widget.isProfile ? null : 50,
-            color: widget.isProfile ? myhomepageBlue : Colors.red,
+        child: CachedNetworkImage(
+          fit: widget.withCover ? BoxFit.cover : null,
+          imageUrl: widget.imgUrl ??
+              "https://res.cloudinary.com/djsk1t9zp/image/upload/v1666397804/Books/haqv1lanbute2lb55w69.png",
+          progressIndicatorBuilder: (context, url, downloadProgress) =>
+              SizedBox(
+            width: 10,
+            height: 10,
+            child: CircularProgressIndicator(
+                strokeWidth: 5,
+                color: myhomepageBlue,
+                value: downloadProgress.progress),
+          ),
+          errorWidget: (context, url, error) => Container(
+            color: widget.isProfile ? Colors.black.withOpacity(0.04) : null,
+            child: Icon(
+              widget.isProfile ? IconlyBold.profile : Icons.error,
+              size: widget.isProfile ? null : 50,
+              color: widget.isProfile ? myhomepageBlue : Colors.red,
+            ),
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:lottie/lottie.dart';
@@ -42,20 +43,23 @@ class Constants {
     );
   }
 
-  static Widget myText(text, {type, italize = false, color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
+  static Widget myText(text, {type, italize = false, color, maxLines}) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2.0),
         child: Text(
           text ?? 'text',
+          maxLines: maxLines,
           style: TextStyle(
               fontStyle: italize ? FontStyle.italic : null,
+              overflow: TextOverflow.ellipsis,
               color: color,
               fontWeight:
                   type == 'Big' || type == 'Medium' ? FontWeight.w600 : null,
               fontSize: type == 'Big'
                   ? 20
                   : type == 'Medium'
-                      ? 17
-                      : 15),
+                      ? 15
+                      : 10),
         ),
       );
 
@@ -84,6 +88,15 @@ class Constants {
     ));
   }
 
+  static showTaost({msg, ToastGravity? position, bgcolor}) {
+    return Fluttertoast.showToast(
+        gravity: position ?? ToastGravity.TOP,
+        msg: msg ?? "Post updated",
+        backgroundColor: bgcolor ?? myhomepageBlue,
+        textColor: Colors.white,
+        fontSize: 16.0);
+  }
+
   static Future showLoader(context, {message}) async {
     bool result = await InternetConnectionChecker().hasConnection;
 
@@ -104,4 +117,16 @@ class Constants {
 
   static final myBoxDecoration =
       BoxDecoration(gradient: LinearGradient(colors: myOrangeGradient));
+
+  static final myBoxShadow = [
+    BoxShadow(
+      color: Colors.black.withOpacity(0.08),
+      offset: const Offset(
+        5.0,
+        5.0,
+      ),
+      blurRadius: 50.0,
+      spreadRadius: 2.0,
+    ),
+  ];
 }

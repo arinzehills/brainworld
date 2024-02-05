@@ -169,13 +169,8 @@ class _LoginState extends State<Login> {
                                   },
                                 ),
                               ),
-                              Text(
-                                error,
-                                style: TextStyle(color: Colors.red),
-                              ),
-                              SizedBox(
-                                height: 20,
-                              ),
+                              Text(error, style: TextStyle(color: Colors.red)),
+                              Constants.topMargin(20),
                               Align(
                                 alignment: Alignment.bottomRight,
                                 child: Row(

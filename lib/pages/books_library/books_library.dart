@@ -1,14 +1,17 @@
 import 'package:brainworld/components/drawer.dart';
 import 'package:brainworld/components/horizontal_listview.dart';
 import 'package:brainworld/components/myappbar.dart';
+import 'package:brainworld/components/mytitletext.dart';
 import 'package:brainworld/components/nothing_yet_widget.dart';
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/books_library/add_to_books.dart';
 import 'package:brainworld/models/books_model.dart';
+import 'package:brainworld/pages/books_library/book_item.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/services/upload_service.dart';
 import 'package:flutter/material.dart';
@@ -121,7 +124,6 @@ class _BooksLibraryState extends State<BooksLibrary> {
                       : Stack(
                           children: [
                             Container(
-
                                 // color: Color.fromARGB(255, 13, 39, 127),
                                 decoration: BoxDecoration(
                                     gradient: LinearGradient(
@@ -152,17 +154,13 @@ class _BooksLibraryState extends State<BooksLibrary> {
                                                 fontSize: 21,
                                                 fontWeight: FontWeight.w500),
                                           ),
-                                          SizedBox(
-                                            height: 3,
-                                          ),
+                                          Constants.topMargin(3),
                                           Text(
                                             'Buy books at ease here on brain world',
                                             style:
                                                 TextStyle(color: Colors.white),
                                           ),
-                                          SizedBox(
-                                            height: 8,
-                                          ),
+                                          Constants.topMargin(8),
                                           Row(
                                             children: [
                                               Row(
@@ -174,9 +172,7 @@ class _BooksLibraryState extends State<BooksLibrary> {
                                                       color: Colors.white,
                                                       semanticsLabel:
                                                           'A red up arrow'),
-                                                  SizedBox(
-                                                    width: 5,
-                                                  ),
+                                                  Constants.topMargin(5),
                                                   Text(
                                                     '${bookLength} books in your library',
                                                     style: TextStyle(
@@ -185,9 +181,7 @@ class _BooksLibraryState extends State<BooksLibrary> {
                                                   ),
                                                 ],
                                               ),
-                                              SizedBox(
-                                                width: 8,
-                                              ),
+                                              Constants.topMargin(8),
                                               Row(
                                                 children: [
                                                   Icon(
@@ -264,16 +258,8 @@ class _BooksLibraryState extends State<BooksLibrary> {
                                                     CrossAxisAlignment.start,
                                                 children: [
                                                   libraryList(list: books),
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            left: 8.0),
-                                                    child: Text(
-                                                        'Your Shelfs/Categories',
-                                                        style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w400)),
+                                                  MyTitleText(
+                                                    title: 'Shelf Books',
                                                   ),
                                                   Container(
                                                     height: 250,
@@ -310,8 +296,9 @@ class _BooksLibraryState extends State<BooksLibrary> {
     );
   }
 
-  Column libraryList({required List<BookModel> list, category}) {
+  Widget libraryList({required List<BookModel> list, category}) {
     List<BookModel> newList = [];
+
     if (category != null) {
       for (var book in list) {
         if (book.category == category) {
@@ -321,39 +308,23 @@ class _BooksLibraryState extends State<BooksLibrary> {
         }
       }
     }
+    List<BookModel> listToUse = category != null ? newList : list;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.all(10.0).copyWith(left: 16, top: 0),
-          child: Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                    gradient:
-                        LinearGradient(colors: myblueGradientTransparent)),
-                margin: EdgeInsets.only(right: 4),
-                height: 14,
-                width: 6,
-              ),
-              Text(
-                category != null ? category : 'All books',
-                style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
+        MyTitleText(
+          title: category != null ? category : 'All Books',
         ),
         Container(
-            height: 185.0,
-            // width: size(context).width * 1.1,
-            child: HorizontalListView(
-              pageType: 'books',
-              list: category != null ? newList : list,
-              size: size(context),
-            )),
+          height: 185.0,
+          child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              physics: BouncingScrollPhysics(),
+              itemCount: listToUse.length,
+              itemBuilder: (context, index) {
+                return BookItem(
+                    book: listToUse[index], refreshBooks: refreshUsersBooks);
+              }),
+        ),
       ],
     );
   }
@@ -363,17 +334,7 @@ class _BooksLibraryState extends State<BooksLibrary> {
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              offset: const Offset(
-                5.0,
-                5.0,
-              ),
-              blurRadius: 50.0,
-              spreadRadius: 2.0,
-            ),
-          ]),
+          boxShadow: Constants.myBoxShadow),
       child: TextFormField(
         decoration: InputDecoration(
             hintText: 'Search here...',

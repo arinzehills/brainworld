@@ -2,7 +2,7 @@
 // import 'package:jitsi_meet/jitsi_meet.dart';
 // import 'package:jitsi_meet_v1/jitsi_meet.dart';
 
-// import 'package:jitsi_meet_wrapper/jitsi_meet_wrapper.dart';
+import 'package:jitsi_meet_wrapper/jitsi_meet_wrapper.dart';
 
 class JitsiMeetMethods {
   void createMeeting({
@@ -12,43 +12,26 @@ class JitsiMeetMethods {
     String? username,
   }) async {
     try {
-      // FeatureFlag featureFlag = FeatureFlag();
-      // FeatureFlag.isWelcomePageEnabled = false;
-      // featureFlag.welcomePageEnabled = false;
-      // featureFlag.resolution = FeatureFlagVideoResolution
-      //     .MD_RESOLUTION; // Limit video resolution to 360p
-
       String name;
       if (username == null) {
-        // final userdata = _authMethods.userDetails;
-        // print(userdata);
-        // name = _authMethods.user.displayName!;
         name = 'Brainworld';
       } else {
         name = username;
       }
-      // var options = JitsiMeetingOptions(room: roomName)
-      //   ..subject = 'Bible Study'
-      //   ..userDisplayName = name
-      //   ..userEmail = _authMethods.user.email
-      //   ..userAvatarURL = _authMethods.user.photoURL
-      //   ..audioMuted = isAudioMuted
-      //   ..videoMuted = isVideoMuted;
 
-      // var options = JitsiMeetingOptions(
-      //   roomNameOrUrl: roomName,
-      //   subject: 'Class room',
-      //   userDisplayName: name,
-      //   // userEmail: _authMethods.user.email,
-      //   // userAvatarUrl: _authMethods.user.photoURL,
-      //   isAudioMuted: isAudioMuted,
-      //   isVideoMuted: isVideoMuted,
-      //   // room: roomName
-      // );
+      var options = JitsiMeetingOptions(
+        roomNameOrUrl: roomName,
+        subject: 'Class room',
+        userDisplayName: name,
+        serverUrl: 'https://conference.facil.services',
+        // userEmail: _authMethods.user.email,
+        // userAvatarUrl: _authMethods.user.photoURL,
+        isAudioMuted: isAudioMuted,
+        isVideoMuted: isVideoMuted,
+        // room: roomName
+      );
 
-      // _firestoreMethods.addToMeetingHistory(roomName);
-      // await JitsiMeetWrapper.joinMeeting(options: options);
-      // await JitsiMeet.joinMeeting(options);
+      await JitsiMeetWrapper.joinMeeting(options: options);
     } catch (error) {
       print("error: $error");
     }

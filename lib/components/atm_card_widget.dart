@@ -1,26 +1,21 @@
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/models/user.dart';
 import 'package:brainworld/services/cart_service.dart';
 import 'package:flutter/material.dart';
 
 class AtmCard extends StatelessWidget {
   var cartTotal;
-
-  AtmCard({
-    Key? key,
-    required this.size,
-    this.cartTotal,
-    this.cartController,
-  }) : super(key: key);
-
-  final Size size;
+  final User user;
   final CartService? cartController;
+  AtmCard({Key? key, this.cartTotal, this.cartController, required this.user})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 18.0, right: 18),
       child: Container(
-        height: size.height * 0.29,
+        height: size(context).height * 0.29,
         decoration: BoxDecoration(
             borderRadius: BorderRadius.all(Radius.circular(30)),
             boxShadow: [
@@ -73,7 +68,7 @@ class AtmCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    user(context).full_name,
+                    user.full_name,
                     style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
