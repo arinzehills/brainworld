@@ -67,12 +67,13 @@ class _HorizontalListViewState extends State<HorizontalListView> {
                       String filename = widget.list[index].filename!;
                       BookModel book = widget.list[index];
                       CartModel cartModel = CartModel(
-                          item_user_id: book.usersId!,
+                          item_user_id: book.user_id!,
                           item_id: book.id,
                           title: book.title,
                           price: book.price,
                           imageUrl: book.bookCoverImageURL,
                           itemType: 'book');
+                      return Container();
 
                       return Padding(
                           padding: const EdgeInsets.only(

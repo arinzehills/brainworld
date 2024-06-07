@@ -43,7 +43,6 @@ class _AddToLocalLibrayState extends State<AddToLocalLibray> {
             child: Column(
       children: [
         NormalCurveContainer(
-          size: size,
           height: size.height * 0.21,
           showDrawer: false,
           container_radius: 90,

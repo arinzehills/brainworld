@@ -1,5 +1,7 @@
 import 'dart:async';
-import 'package:brainworld/models/message.dart';
+import 'dart:convert';
+import 'package:brainworld/services/auth_service.dart';
+import 'package:http/http.dart';
 
 // import 'package:open_file/open_file.dart';
 
@@ -9,6 +11,14 @@ class ChatService {
   const ChatService({
     required this.sendersid,
   });
+  static Future getUserRecentChats() async {
+    var user = await AuthService().getuserFromStorage();
+    Response res = await AuthService()
+        .postData({}, 'chats/getUserRecentChats?token=${user!.token}');
+    // print('res.body at cjats');
+    // print(res.body);
+    return json.decode(res.body);
+  }
   // static Future openFileifExist(file) async {
   //   if (file == null) {
   //     print('file is null');

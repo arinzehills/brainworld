@@ -3,6 +3,7 @@ import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
+import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/controllers/post_controller.dart';
@@ -25,13 +26,22 @@ import 'package:socket_io_client/socket_io_client.dart';
 
 void courseDetailsBottomSheet(
     {required context,
-    int? courseIndex,
+    required PostsModel course,
     PostsController? postsController,
     Socket? socket,
     required cartController}) {
-  PostsModel course = postsController!.allPost[courseIndex!];
-  CartModel cartModel = CartModel.fromJson(course.toJson());
-  print(cartModel.item_user_id);
+  var courseJson = course.toJson();
+  courseJson['itemType'] = course.postType;
+  courseJson['imageUrl'] =
+      UrlToReadable.urlToReadableURL(course.videoURL!, '.png');
+// print('courseJson');
+//   print(courseJson);
+
+  CartModel cartModel = CartModel.fromJson(courseJson);
+  print('courseJson');
+  print(courseJson);
+  print('cartModel');
+  print(cartModel.toJson());
 
   showModalBottomSheet(
       context: context,
@@ -100,26 +110,29 @@ void courseDetailsBottomSheet(
                                           socket),
                                       Navigator.pop(context)
                                     }
-                                  : Get.to(Obx(
-                                      () => CourseDescPage(
-                                        course: postsController
-                                            .allPost[courseIndex],
-                                        socket: socket!,
-                                      ),
+                                  : Get.to(CourseDescPage(
+                                      course: course,
+                                      // socket: socket!,
                                     ));
                             },
                           ),
                           MyButton(
-                            placeHolder: isOwner ? "Edit" : 'Add to cart',
+                            placeHolder: course.postType == 'course' && isOwner
+                                ? "View"
+                                : isOwner
+                                    ? "Edit"
+                                    : 'Add to cart',
                             widthRatio: 0.42,
                             isGradientButton: true,
                             gradientColors: myblueGradientTransparent,
                             pressed: () {
-                              isOwner
-                                  ? Get.to(AddPost(
-                                      post: course,
-                                    ))
-                                  : cartController.addCourse(cartModel);
+                              course.postType == 'course' && isOwner
+                                  ? Get.to(CourseDescPage(
+                                      // socket: socket!,
+                                      course: course))
+                                  : isOwner
+                                      ? Get.to(AddPost(post: course))
+                                      : cartController.addCourse(cartModel);
                             },
                           ),
                         ],
@@ -152,7 +165,7 @@ Future<void> bookDetailsBottomSheet(
                 if (!snapshot.hasData) {
                   return Center(child: CircularProgressIndicator());
                 }
-                bool isOwner = snapshot.data!.id == book.usersId;
+                bool isOwner = snapshot.data!.id == book.user_id;
                 return Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18.0, vertical: 8),

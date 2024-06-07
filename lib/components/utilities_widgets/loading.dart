@@ -13,10 +13,10 @@ class Loading extends StatelessWidget {
       child: Stack(
         // mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Align(
-          //     alignment: Alignment.center,
-          //     child: Lottie.asset('assets/lottie/circleloader.json',
-          //         height: 220, width: 220)),
+          Align(
+              alignment: Alignment.center,
+              child: Lottie.asset('assets/lottie/circleloader.json',
+                  height: 220, width: 220)),
           Align(
               alignment: Alignment.center,
               child: Image.asset('assets/images/brainworld-logo.png',

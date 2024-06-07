@@ -2,6 +2,7 @@ import 'package:brainworld/components/drawer.dart';
 import 'package:brainworld/components/horizontal_listview.dart';
 import 'package:brainworld/components/myappbar.dart';
 import 'package:brainworld/components/nothing_yet_widget.dart';
+import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
@@ -56,133 +57,127 @@ class _UserLibraryState extends State<UserLibrary> {
     final GlobalKey<ScaffoldState> _scaffoldKey =
         new GlobalKey<ScaffoldState>();
 
-    return Scaffold(
-        key: _scaffoldKey,
-        drawer: MyDrawer(),
-        body: bookLength == 0
-            ? Center(
-                child: NothingYetWidget(
-                  pageTitle: 'UPLOAD TO BOOKS LIBRARY',
-                  pageHeader: "My Books Library",
-                  isFullPage: false,
-                  pageContentText:
-                      'You can save your books here for future purposes,\n'
-                      'reference and books related to the courses you want\n to take or currently taking. No books added yet',
-                ),
-              )
-            : Stack(
-                children: [
-                  Container(
-                      padding: EdgeInsets.only(top: 15),
-                      // color: Color.fromARGB(255, 13, 39, 127),
-                      decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                              colors: myOrangeGradientTransparent)),
-                      height: size(context).height * 0.18,
-                      child: Column(
-                        // mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // IconButton(
-                          //   onPressed: () =>
-                          //       _scaffoldKey.currentState?.openDrawer(),
-                          //   icon: SvgPicture.asset('assets/svg/menuicon.svg',
-                          //       height: 25,
-                          //       width: 25,
-                          //       color: Colors.white,
-                          //       semanticsLabel: 'A red up arrow'),
-                          // ),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              ClipRRect(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(50)),
-                                  child: Image.asset(
-                                    "assets/images/glory.png",
-                                    height: 80,
-                                  )),
-                              buildUserDescription(user)
-                            ],
-                          ),
-                        ],
-                      )),
-                  Align(
-                      // top: 1,
-                      alignment: Alignment(0, -0.57),
-                      child: Padding(
-                          padding: EdgeInsets.all(20), child: textField())),
-                  Padding(
-                      // alignment: Alignment(0, size(context).height * 0.00069),
-                      padding:
-                          EdgeInsets.only(top: size(context).height * 0.25),
-                      child: FutureBuilder(
-                          future: books_data,
-                          builder: (context, snapshot) {
-                            if (snapshot.hasError) {
-                              print('sdhasdfbgu ' + snapshot.error.toString());
-                              return Text(snapshot.error.toString());
-                            } else if (snapshot.data == null) {
-                              return Loading();
-                            } else {
-                              var book_items_map = snapshot.data! as Map;
-                              List<BookModel> books = [];
-                              for (var data in book_items_map['books']) {
-                                books.add(BookModel.fromJson(data));
-                              }
-                              return SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    libraryList(list: books),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: Text('Your Shelfs/Categories',
-                                          style: TextStyle(
-                                              fontWeight: FontWeight.w400)),
-                                    ),
-                                    Container(
-                                      height: 250,
-                                      padding: EdgeInsets.only(bottom: 50),
-                                      child: ListView.builder(
-                                          // scrollDirection: Axis.horizontal,
-                                          physics: BouncingScrollPhysics(),
-                                          itemCount:
-                                              book_items_map['categories']
-                                                  .length,
-                                          itemBuilder: (context, index) {
-                                            return libraryList(
-                                                list: books,
-                                                category:
+    return FutureBuilder<User?>(
+        future: AuthService().getuserFromStorage(),
+        builder: (context, snapshot) {
+          var user = snapshot.data;
+          return Scaffold(
+              key: _scaffoldKey,
+              drawer: MyDrawer(),
+              body: bookLength == 0
+                  ? Center(
+                      child: NothingYetWidget(
+                        pageTitle: 'UPLOAD TO BOOKS LIBRARY',
+                        pageHeader: "My Books Library",
+                        isFullPage: false,
+                        pageContentText:
+                            'You can save your books here for future purposes,\n'
+                            'reference and books related to the courses you want\n to take or currently taking. No books added yet',
+                      ),
+                    )
+                  : Stack(
+                      children: [
+                        Container(
+                            padding: EdgeInsets.only(top: 5),
+                            // color: Color.fromARGB(255, 13, 39, 127),
+                            decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                    colors: myOrangeGradientTransparent)),
+                            height: size(context).height * 0.18,
+                            width: double.infinity,
+                            child: Column(
+                              // mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ProfileUserWidget(userId: user!.id),
+                                buildUserDescription(user),
+                              ],
+                            )),
+                        Align(
+                            // top: 1,
+                            alignment: Alignment(0, -0.57),
+                            child: Padding(
+                                padding: EdgeInsets.all(20),
+                                child: textField())),
+                        Padding(
+                            // alignment: Alignment(0, size(context).height * 0.00069),
+                            padding: EdgeInsets.only(
+                                top: size(context).height * 0.25),
+                            child: FutureBuilder(
+                                future: books_data,
+                                builder: (context, snapshot) {
+                                  if (snapshot.hasError) {
+                                    return Text(snapshot.error.toString());
+                                  } else if (snapshot.data == null) {
+                                    return Loading();
+                                  } else {
+                                    var book_items_map = snapshot.data! as Map;
+                                    List<BookModel> books = [];
+                                    for (var data in book_items_map['books']) {
+                                      books.add(BookModel.fromJson(data));
+                                    }
+
+                                    return SingleChildScrollView(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          libraryList(list: books),
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 8.0),
+                                            child: Text(
+                                                'Your Shelfs/Categories',
+                                                style: TextStyle(
+                                                    fontWeight:
+                                                        FontWeight.w400)),
+                                          ),
+                                          Container(
+                                            height: 250,
+                                            padding:
+                                                EdgeInsets.only(bottom: 50),
+                                            child: ListView.builder(
+                                                // scrollDirection: Axis.horizontal,
+                                                physics:
+                                                    BouncingScrollPhysics(),
+                                                itemCount:
                                                     book_items_map['categories']
-                                                        [index]);
-                                          }),
-                                    )
-                                    // libraryList(context),
-                                  ],
-                                ),
-                              );
-                            }
-                          })),
-                ],
-              ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(context,
-                MaterialPageRoute(builder: (context) => AddToLocalLibray()));
-          },
-          backgroundColor: Colors.transparent,
-          child: Container(
-            width: 60,
-            height: 60,
-            padding: EdgeInsets.all(15),
-            child: Icon(IconlyBold.paper_plus),
-            decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(colors: myblueGradientTransparent)),
-          ),
-        ));
+                                                        .length,
+                                                itemBuilder: (context, index) {
+                                                  return libraryList(
+                                                      list: books,
+                                                      category: book_items_map[
+                                                          'categories'][index]);
+                                                }),
+                                          )
+                                          // libraryList(context),
+                                        ],
+                                      ),
+                                    );
+                                  }
+                                })),
+                      ],
+                    ),
+              floatingActionButton: FloatingActionButton(
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => AddToLocalLibray()));
+                },
+                backgroundColor: Colors.transparent,
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  padding: EdgeInsets.all(15),
+                  child: Icon(IconlyBold.paper_plus),
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient:
+                          LinearGradient(colors: myblueGradientTransparent)),
+                ),
+              ));
+        });
   }
 
   buildUserDescription(user) {
@@ -191,23 +186,6 @@ class _UserLibraryState extends State<UserLibrary> {
       child: Wrap(
         direction: Axis.vertical,
         children: [
-          Text(
-            user.full_name,
-            style: TextStyle(
-                color: myhomepageBlue,
-                fontSize: 23,
-                fontWeight: FontWeight.w500),
-          ),
-          SizedBox(
-            height: 3,
-          ),
-          Text(
-            'Software developer and designer',
-            style: TextStyle(color: Colors.white),
-          ),
-          SizedBox(
-            height: 8,
-          ),
           Row(
             children: [
               Row(
@@ -252,7 +230,7 @@ class _UserLibraryState extends State<UserLibrary> {
     );
   }
 
-  Column libraryList({required List<BookModel> list, category}) {
+  Widget libraryList({required List<BookModel> list, category}) {
     List<BookModel> newList = [];
     if (category != null) {
       for (var book in list) {
@@ -263,6 +241,7 @@ class _UserLibraryState extends State<UserLibrary> {
         }
       }
     }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

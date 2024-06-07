@@ -96,7 +96,6 @@ class _CreateExamsState extends State<CreateExams>
             child: Column(
               children: [
                 NormalCurveContainer(
-                  size: size(context),
                   height: size(context).height * 0.23,
                   // showDrawer: true,
                   gradientColors:
@@ -167,23 +166,20 @@ class _CreateExamsState extends State<CreateExams>
                               'Email list of those eligible(seperated by comma please!)',
                               color: textGreyColor),
                           MyTextField(
-                            hintText:
-                                'E.g example@gmail.com, arinzehill@gmail.com',
-                            value: participantsText,
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (val) =>
-                                val!.isEmpty ? 'Required' : null,
-                            onChanged: (val) =>
-                                setState(() => participantsText = val),
-                          ),
+                              hintText:
+                                  'E.g example@gmail.com, arinzehill@gmail.com',
+                              value: participantsText,
+                              keyboardType: TextInputType.emailAddress,
+                              validator: (val) =>
+                                  val!.isEmpty ? 'Required' : null,
+                              onChanged: (val) =>
+                                  setState(() => participantsText = val)),
                           Constants.myText(
-                            'Select Date & Time this exams will expire',
+                            'Select date & time the exams will start',
                             color: textGreyColor,
                           ),
                           ExamDateTimePicker(onChangeDate: (val) {
-                            setState(() => {
-                                  _selectedDate = val,
-                                });
+                            setState(() => _selectedDate = val);
                           }),
                           Constants.myText(error, color: Colors.red)
                         ],

@@ -55,7 +55,7 @@ class _BookDetailState extends State<BookDetail> {
                         ),
                         // Constants.myText('By ' + widget.book.author!),
                         ProfileUserWidget(
-                          userId: widget.book.usersId!,
+                          userId: widget.book.user_id!,
                           // comment: 'Brain World',
                           containerWidthRatio: 0.65,
                           // imageUrl: widget.post.imageUrl,

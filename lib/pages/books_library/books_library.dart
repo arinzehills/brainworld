@@ -89,7 +89,6 @@ class _BooksLibraryState extends State<BooksLibrary> {
               return Loading();
             } else {
               var book_items_map = snapshot.data! as Map;
-
               return
                   // book_items_map['books'].length == 0
                   userInfoData.bookLib != true

@@ -38,8 +38,8 @@ class _MyCachedNetworkImageState extends State<MyCachedNetworkImage> {
         );
       },
       child: Container(
-        width: widget.height ?? 120,
-        height: widget.width ?? 100,
+        width: widget.width ?? 120,
+        height: widget.height ?? 100,
         child: CachedNetworkImage(
           fit: widget.withCover ? BoxFit.cover : null,
           imageUrl: widget.imgUrl ??

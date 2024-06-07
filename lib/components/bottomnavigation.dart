@@ -1,7 +1,11 @@
 import 'package:brainworld/components/bottomnavcomponents/bottomnavcomponents.dart';
+import 'package:brainworld/components/my_button.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/controllers/chat_controller.dart';
+import 'package:brainworld/models/user.dart';
+import 'package:brainworld/pages/auth_screens/verifyuser.dart';
 import 'package:brainworld/pages/books_library/books_library.dart';
 import 'package:brainworld/pages/chats/chat.dart';
 import 'package:brainworld/pages/homepage.dart';
@@ -13,6 +17,8 @@ import 'package:brainworld/pages/library/user_library.dart';
 import 'package:brainworld/pages/library/welcome/library_welcome.dart';
 import 'package:brainworld/pages/purchased/purchased.dart';
 import 'package:brainworld/pages/user/profile.dart';
+import 'package:brainworld/pages/user/settings_page.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter_svg/svg.dart';
@@ -38,7 +44,7 @@ class _BottomNavigationState extends State<BottomNavigation>
       _popup_animation_controller.status == AnimationStatus.forward ||
       _popup_animation_controller.status == AnimationStatus.completed;
   late int _selectedIndex = widget.index ?? 0;
-  bool showuploadPopup = false;
+  bool showuploadPopup = false, loading = false;
 
   @override
   void initState() {
@@ -70,7 +76,7 @@ class _BottomNavigationState extends State<BottomNavigation>
       LabHome(),
       // MySpringSimulation(),
       BooksLibrary(),
-      Profile(),
+      SettingsPage(),
     ];
     return Scaffold(
         body: PageStorage(
@@ -78,6 +84,17 @@ class _BottomNavigationState extends State<BottomNavigation>
           child: Stack(
             children: [
               pages[_selectedIndex],
+              FutureBuilder<User?>(
+                  future: AuthService().getuserFromStorage(),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return SizedBox();
+                    }
+                    final user = snapshot.data;
+                    return user!.isVerified!
+                        ? SizedBox()
+                        : buildVerifyAccount(context, user);
+                  }),
               showuploadPopup
                   ? Positioned(
                       bottom: 40,
@@ -127,7 +144,7 @@ class _BottomNavigationState extends State<BottomNavigation>
                       number: 4,
                       svgImage: 'assets/svg/booksicon.svg'),
                   bottomNavIcon(
-                      name: 'Profile',
+                      name: 'More',
                       number: 5,
                       svgImage: 'assets/svg/profileicon.svg'),
                 ],
@@ -165,6 +182,60 @@ class _BottomNavigationState extends State<BottomNavigation>
                 gradient: LinearGradient(colors: myblueGradientTransparent)),
           ),
         ));
+  }
+
+  Align buildVerifyAccount(BuildContext context, User user) {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        padding: EdgeInsets.all(10),
+        decoration: BoxDecoration(
+            boxShadow: Constants.myBoxShadow,
+            color: white,
+            borderRadius: BorderRadius.circular(20).copyWith(
+                bottomLeft: Radius.circular(0),
+                bottomRight: Radius.circular(0))),
+        child: Row(
+          children: [
+            Container(
+                padding: EdgeInsets.all(10),
+                width: size(context).width * 0.7,
+                decoration: BoxDecoration(
+                    color: danger.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10)),
+                child: Wrap(
+                  children: [
+                    Icon(Icons.info, color: danger),
+                    Constants.myText(
+                      'You have not verify your account',
+                    )
+                  ],
+                )),
+            Flexible(
+              child: MyButton(
+                  placeHolder: 'Verify',
+                  isOval: true,
+                  loadingState: loading,
+                  height: 35,
+                  widthRatio: 0.35,
+                  gradientColors: myblueGradient,
+                  pressed: () async {
+                    setState(() => loading = true);
+                    var response = await AuthService().resendOTP(user.email);
+                    if (response['success'] == true) {
+                      snackBar(VerifyUser(email: user.email, user_id: user.id),
+                          context, 'OTP sent to email');
+                    } else {
+                      Constants.showSnackbarMessage('Error occured', context,
+                          color: Colors.red);
+                      setState(() => loading = false);
+                    }
+                  }),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget bottomNavIcon({

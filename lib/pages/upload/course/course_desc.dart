@@ -6,7 +6,9 @@ import 'package:brainworld/components/expandable_text_widget.dart';
 import 'package:brainworld/components/my_button.dart';
 import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
+import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
+import 'package:brainworld/components/utilities_widgets/mybottommodals.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
 import 'package:brainworld/components/video_list_widget.dart';
@@ -17,6 +19,7 @@ import 'package:brainworld/controllers/post_controller.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/chat_detail.dart';
 import 'package:brainworld/models/posts_model.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:provider/provider.dart';
 import 'package:socket_io_client/socket_io_client.dart';
 
@@ -35,10 +38,10 @@ class CourseDescPage extends StatefulWidget {
   CourseDescPage({
     Key? key,
     required this.course,
-    required this.socket,
+    // required this.socket,
   }) : super(key: key);
   final PostsModel course;
-  Socket socket;
+  // Socket socket;
   @override
   _CourseDescPageState createState() => _CourseDescPageState();
 }
@@ -65,8 +68,30 @@ class _CourseDescPageState extends State<CourseDescPage> {
   @override
   void initState() {
     super.initState();
-    // socketServer();
+    socketServer();
     getPostList();
+  }
+
+  void socketServer() {
+    try {
+      //Configure socket Transport
+      socket = io(socketUrl, <String, dynamic>{
+        'transports': ['websocket'],
+        'autoConnect': false,
+      });
+      socket.connect();
+      socket.on('connect', (data) => print('Connected:' + socket.id!));
+      socket.on(
+          'connect_error', (error) => print('Connnection Error:' + error));
+      socket.on(
+          'error',
+          (error) => {
+                // print('Whaat is the error'),
+                // print(error),
+              });
+    } catch (e) {
+      print(e.toString());
+    }
   }
 
   void setStateIfMounted(f) {
@@ -74,17 +99,13 @@ class _CourseDescPageState extends State<CourseDescPage> {
   }
 
   void getPostList() {
-    print('allPosts[]');
-
-    widget.socket.emit('postReaction', {
+    socket.emit('postReaction', {
       "postReaction": {
         "reactionType": 'none',
         "user_id": widget.course.user_id,
       }
     });
-    widget.socket.on('getAllPost', (allPosts) {
-      print('oga why now, why');
-      print(allPosts['subscribers']);
+    socket.on('getAllPost', (allPosts) {
       // for (var post in allPosts['subscribers']) {
       var sub = allPosts['subscribers'] as List;
       setStateIfMounted(() {
@@ -97,8 +118,6 @@ class _CourseDescPageState extends State<CourseDescPage> {
 
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<User>(context);
-
     print('subscribers');
     print(chatUsersListController.subscribers.value);
     Size size = MediaQuery.of(context).size;
@@ -112,222 +131,260 @@ class _CourseDescPageState extends State<CourseDescPage> {
     //   return courseTile2;
     // });
     print(widget.course.videoURL);
-    print(UrlToReadable.videoUrlToReadableURL(widget.course.videoURL!, '.mp4'));
-    return Scaffold(
-      drawer: MyDrawer(),
-      key: _scaffoldKey,
-      appBar: AppBar(
-        backgroundColor: myhomepageBlue,
-        leading: IconButton(
-            onPressed: () => {_scaffoldKey.currentState!.openDrawer()},
-            icon: SvgPicture.asset(
-              'assets/svg/menuicon.svg',
-              // height: 100,
-              color: Colors.white,
-            )),
-        actions: [
-          // LeftCartWidget(cartController: cartController),
-          IconButton(
-            icon: Icon(
-              IconlyBold.more_circle,
-              color: Colors.white,
+    return FutureBuilder<User?>(
+        future: AuthService().getuserFromStorage(),
+        builder: (context, snapshot) {
+          // if (!snapshot.hasData) return Loading();
+          // var user = snapshot.data;
+          return Scaffold(
+            drawer: MyDrawer(),
+            key: _scaffoldKey,
+            appBar: AppBar(
+              backgroundColor: myhomepageBlue,
+              leading: IconButton(
+                  onPressed: () => {_scaffoldKey.currentState!.openDrawer()},
+                  icon: SvgPicture.asset(
+                    'assets/svg/menuicon.svg',
+                    height: 12,
+                    color: Colors.white,
+                  )),
+              actions: [
+                // LeftCartWidget(cartController: cartController),
+                //dont show this if is the owner of the course
+                // if (user!.id != widget.course.user_id)
+                IconButton(
+                  icon: Icon(
+                    IconlyBold.more_circle,
+                    color: Colors.white,
+                  ),
+                  tooltip: 'Show Snackbar',
+                  onPressed: () async {
+                    courseDetailsBottomSheet(
+                        context: context,
+                        socket: socket,
+                        postsController: chatUsersListController!,
+                        course: widget.course,
+                        cartController: cartController);
+                  },
+                ),
+              ],
             ),
-            tooltip: 'Show Snackbar',
-            onPressed: () {
-              // showPurchaseBottomSheet(
-              //     uid: widget.course.post_id,
-              //     context: context,
-              //     course: widget.course,
-              //     cartController: cartController);
-            },
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Builder(
-          builder: (context) => Column(
-            children: [
-              SingleChildScrollView(
-                child: Padding(
-                    padding: const EdgeInsets.only(bottom: 30.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // widget.course.videoURL != null
-                        //     ? NetworkPlayerWidget(
-                        //         videoName: 'Course preview Video',
-                        //         videoUrl: UrlToReadable.videoUrlToReadableURL(
-                        //             widget.course.videoURL!, '.mp4'),
-                        //       )
-                        //     :
-                        Container(
-                            width: double.infinity,
-                            height: size.height * 0.4,
-                            decoration: BoxDecoration(
-                              // color: Colors.,
-                              image: DecorationImage(
-                                image: AssetImage(
-                                    "assets/images/uploads_blue.png"),
-                                fit: BoxFit.scaleDown,
-                              ),
-                            )),
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            left: 0.0,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  ProfileUserWidget(
-                                    userId: widget.course.user_id!,
-                                    comment: toBeginningOfSentenceCase(
-                                            widget.course.title) ??
-                                        '',
-                                    subTitle: widget.course.postedOn,
-                                    showbgColor: true,
-                                    containerWidthRatio: 0.807,
-                                    // subTitle: ,
-                                  ),
-                                  GestureDetector(
-                                    onTap: () => {
-                                      print('guy'),
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                ChangeNotifierProvider(
-                                              create: (context) =>
-                                                  ChatController(),
-                                              child: ChatDetail(
-                                                  sendersid: user.id,
-                                                  clickeduserid:
-                                                      widget.course.user_id!,
-                                                  name: 'widget.name'),
-                                            ),
-                                          ))
-                                    },
-                                    child: Column(
-                                      children: [
-                                        RadiantGradientMask(
-                                          child: SvgPicture.asset(
-                                              'assets/svg/chatsbubble.svg',
-                                              height: 20,
-                                              fit: BoxFit.fill,
-                                              color: iconsColor,
-                                              semanticsLabel: 'A red up arrow'),
-                                        ),
-                                        Text('Message')
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8.0),
-                                child: ExpandableTextWidget(
-                                    text: widget.course.caption ?? ''),
-                              ),
-                              reactionRow(user),
-                              buildText(
-                                text: 'Course Contents',
-                                isHeadline: true,
-                              ),
-                              Obx(
-                                () => Row(
+            body: FutureBuilder<User?>(
+                future: AuthService().getuserFromStorage(),
+                builder: (context, snapshot) {
+                  User user = snapshot.data!;
+                  return SingleChildScrollView(
+                    child: Builder(
+                      builder: (context) => Column(
+                        children: [
+                          SingleChildScrollView(
+                            child: Padding(
+                                padding: const EdgeInsets.only(bottom: 30.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    ProfileUserWidget(
-                                      userId: widget.course.user_id!,
-                                      isUtilityType: true,
-                                      isUserSubtitle: true,
-                                      comment: 'Course Instructor',
-                                      containerWidthRatio: 0.7,
-                                    ),
-                                    Text(
-                                        '${chatUsersListController.subscribers.length}  subscribers')
-                                  ],
-                                ),
-                              ),
-                              buildText(text: 'Requirements', isHeadline: true),
-                              buildText(
-                                text: widget.course.requirements ??
-                                    'Requirements',
-                              ),
-                              buildText(
-                                  text: 'Course materials/files',
-                                  isSubHeadline: true),
-                              widget.course.fileUrls!.length == 0
-                                  ? buildText(
-                                      text: 'No Files for this contents')
-                                  : Column(
-                                      children: [
-                                        ListView.builder(
-                                            itemCount:
-                                                widget.course.fileUrls!.length,
-                                            shrinkWrap: true,
-                                            padding: EdgeInsets.only(
-                                                top: 10, bottom: 10),
-                                            physics:
-                                                NeverScrollableScrollPhysics(),
-                                            itemBuilder: (context, index) {
-                                              return widget.course.fileUrls!
-                                                          .length !=
-                                                      0
-                                                  ? buildText(
-                                                      text:
-                                                          'No Files for this contents')
-                                                  : Column(
-                                                      children: [
-                                                        Card(
-                                                          child: ListTile(
-                                                            title: Text(widget
-                                                                    .course
-                                                                    .fileUrls![
-                                                                index]),
-                                                            //   leading:uploadData['filetype'][index]!='.pdf' ?  ImageIcon(
-                                                            // AssetImage('assets/ms_word.png'),
-                                                            //   size: 30,
-                                                            //   color: Colors.blue,
-                                                            // ) :
-                                                            //  Icon(
-                                                            //     Icons.picture_as_pdf ,
-                                                            //       color: Colors.red,
-                                                            //     ),
-                                                          ),
+                                    widget.course.videoURL != null
+                                        ? NetworkPlayerWidget(
+                                            videoName: 'Course preview Video',
+                                            videoUrl: UrlToReadable
+                                                .videoUrlToReadableURL(
+                                                    widget.course.videoURL!,
+                                                    '.mp4'),
+                                          )
+                                        : Container(
+                                            width: double.infinity,
+                                            height: size.height * 0.4,
+                                            decoration: BoxDecoration(
+                                              // color: Colors.,
+                                              image: DecorationImage(
+                                                image: AssetImage(
+                                                    "assets/images/manwithpc.png"),
+                                                fit: BoxFit.scaleDown,
+                                              ),
+                                            )),
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        left: 0.0,
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              ProfileUserWidget(
+                                                userId: widget.course.user_id!,
+                                                comment:
+                                                    toBeginningOfSentenceCase(
+                                                            widget.course
+                                                                .title) ??
+                                                        '',
+                                                subTitle:
+                                                    widget.course.postedOn,
+                                                showbgColor: true,
+                                                containerWidthRatio: 0.807,
+                                                // subTitle: ,
+                                              ),
+                                              GestureDetector(
+                                                onTap: () => {
+                                                  Navigator.push(
+                                                      context,
+                                                      MaterialPageRoute(
+                                                        builder: (_) =>
+                                                            ChangeNotifierProvider(
+                                                          create: (context) =>
+                                                              ChatController(),
+                                                          child: ChatDetail(
+                                                              sendersId:
+                                                                  user.id,
+                                                              clickeduserid:
+                                                                  widget.course
+                                                                      .user_id!,
+                                                              name:
+                                                                  'widget.name'),
                                                         ),
-                                                      ],
-                                                    );
-                                            }),
-                                      ],
+                                                      ))
+                                                },
+                                                child: Column(
+                                                  children: [
+                                                    RadiantGradientMask(
+                                                      child: SvgPicture.asset(
+                                                          'assets/svg/chatsbubble.svg',
+                                                          height: 20,
+                                                          fit: BoxFit.fill,
+                                                          color: iconsColor,
+                                                          semanticsLabel:
+                                                              'A red up arrow'),
+                                                    ),
+                                                    Text('Message')
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 8.0),
+                                            child: ExpandableTextWidget(
+                                                text: widget.course.caption ??
+                                                    ''),
+                                          ),
+                                          reactionRow(user),
+                                          buildText(
+                                            text: 'Course Contents',
+                                            isHeadline: true,
+                                          ),
+                                          Obx(
+                                            () => Row(
+                                              children: [
+                                                ProfileUserWidget(
+                                                  userId:
+                                                      widget.course.user_id!,
+                                                  isUtilityType: true,
+                                                  isUserSubtitle: true,
+                                                  comment: 'Course Instructor',
+                                                  containerWidthRatio: 0.7,
+                                                ),
+                                                Text(
+                                                    '${chatUsersListController.subscribers.length}  subscribers')
+                                              ],
+                                            ),
+                                          ),
+                                          buildText(
+                                              text: 'Requirements',
+                                              isSubHeadline: true),
+                                          buildText(
+                                            text: widget.course.requirements ??
+                                                'Requirements',
+                                          ),
+                                          buildText(
+                                              text: 'Course materials/files',
+                                              isSubHeadline: true),
+                                          widget.course.fileUrls!.length == 0
+                                              ? buildText(
+                                                  text:
+                                                      'No Files for this contents')
+                                              : Column(
+                                                  children: [
+                                                    ListView.builder(
+                                                        itemCount: widget.course
+                                                            .fileUrls!.length,
+                                                        shrinkWrap: true,
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                                top: 10,
+                                                                bottom: 10),
+                                                        physics:
+                                                            NeverScrollableScrollPhysics(),
+                                                        itemBuilder:
+                                                            (context, index) {
+                                                          return widget
+                                                                      .course
+                                                                      .fileUrls!
+                                                                      .length !=
+                                                                  0
+                                                              ? buildText(
+                                                                  text:
+                                                                      'No Files for this contents')
+                                                              : Column(
+                                                                  children: [
+                                                                    Card(
+                                                                      child:
+                                                                          ListTile(
+                                                                        title: Text(widget
+                                                                            .course
+                                                                            .fileUrls![index]),
+                                                                        //   leading:uploadData['filetype'][index]!='.pdf' ?  ImageIcon(
+                                                                        // AssetImage('assets/ms_word.png'),
+                                                                        //   size: 30,
+                                                                        //   color: Colors.blue,
+                                                                        // ) :
+                                                                        //  Icon(
+                                                                        //     Icons.picture_as_pdf ,
+                                                                        //       color: Colors.red,
+                                                                        //     ),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                );
+                                                        }),
+                                                  ],
+                                                ),
+                                          ExpansionTile(
+                                              title: buildText(
+                                                  text: 'Videos',
+                                                  isSubHeadline: true),
+                                              children: widget.course.videoUrls!
+                                                  .map((video) => Obx(
+                                                        () => VideoListWidget(
+                                                            subscribers:
+                                                                chatUsersListController
+                                                                    .subscribers
+                                                                    .length,
+                                                            course:
+                                                                widget.course,
+                                                            video: video,
+                                                            index: widget.course
+                                                                .videoUrls!
+                                                                .indexOf(
+                                                                    video)),
+                                                      ))
+                                                  .toList())
+                                        ],
+                                      ),
                                     ),
-                              ExpansionTile(
-                                  title: buildText(
-                                      text: 'Videos', isSubHeadline: true),
-                                  children: widget.course.videoUrls!
-                                      .map((video) => Obx(
-                                            () => VideoListWidget(
-                                                subscribers:
-                                                    chatUsersListController
-                                                        .subscribers.length,
-                                                course: widget.course,
-                                                video: video,
-                                                index: widget.course.videoUrls!
-                                                    .indexOf(video)),
-                                          ))
-                                      .toList())
-                            ],
+                                  ],
+                                )),
                           ),
-                        ),
-                      ],
-                    )),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+          );
+        });
   }
 
   Container reactionRow(
@@ -403,7 +460,8 @@ class _CourseDescPageState extends State<CourseDescPage> {
 
   Future<void> reactOnPost(postid, userid, reactionType) async {
     // FocusScope.of(context).unfocus(); //this unfocusses the keybaord
-    var subscribers_id = Provider.of<User>(context, listen: false).id;
+    var subscribers_id =
+        await AuthService().getuserFromStorage().then((value) => value?.id);
 
     var postReaction = {
       "reactionType": reactionType ?? 'like',
@@ -412,7 +470,7 @@ class _CourseDescPageState extends State<CourseDescPage> {
       "subscribers_id": subscribers_id
     };
 
-    widget.socket.emit('postReaction', {
+    socket.emit('postReaction', {
       "postReaction": postReaction,
     }); //sends data to back
   }

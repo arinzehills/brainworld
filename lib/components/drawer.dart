@@ -1,5 +1,7 @@
 import 'package:brainworld/components/bottomnavigation.dart';
 import 'package:brainworld/components/my_button.dart';
+import 'package:brainworld/components/profile_user_image.dart';
+import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/constants/constant.dart';
@@ -62,37 +64,23 @@ class _MyDrawerState extends State<MyDrawer> {
       child: Container(
         child: ListView(children: <Widget>[
           Container(
-            padding: EdgeInsets.all(40).copyWith(left: 10, top: 20),
+            padding: EdgeInsets.all(20).copyWith(left: 10, top: 20),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
-                    icon: Icon(
+                ProfileUserWidget(
+                  userId: user!.id,
+                  subTitle: '',
+                  containerWidthRatio: 0.6,
+                ),
+                GestureDetector(
+                    child: Icon(
                       IconlyBold.close_square,
+                      color: myhomepageBlue,
                     ),
-                    color: myhomepageBlue,
-                    onPressed: () {
+                    onTap: () {
                       Navigator.of(context).pop();
                     }),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SizedBox(
-                    width: 190,
-                    child: Wrap(
-                      children: [
-                        Text(
-                          user == null ? 'Loading' : user!.full_name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: myhomepageBlue,
-                            fontSize: 25,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
           ),

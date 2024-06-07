@@ -12,23 +12,22 @@ class NormalCurveContainer extends StatelessWidget {
   String? searchHint;
   double? container_radius;
   bool showDrawer;
+  bool showBackButton;
   List<Color>? gradientColors;
   final double height;
   NormalCurveContainer({
     Key? key,
-    required this.size,
     this.pagetitle,
     this.widget,
     this.rightWidget,
     this.gradientColors,
     this.showDrawer = false,
+    this.showBackButton = false,
     this.searchHint,
     this.container_radius,
     required this.height,
     this.imageUrl,
   }) : super(key: key);
-
-  final Size size;
 
   @override
   Widget build(BuildContext context) {
@@ -47,22 +46,24 @@ class NormalCurveContainer extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 28.0),
+              padding: const EdgeInsets.only(top: 8.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  if (showDrawer)
+                  if (showDrawer || showBackButton)
                     IconButton(
                       onPressed: () => {
-                        if (imageUrl == null)
-                          {Scaffold.of(context).openDrawer()}
-                        else
+                        if (showBackButton)
                           {Navigator.pop(context)}
+                        else if (imageUrl == null)
+                          {Scaffold.of(context).openDrawer()}
                       },
                       icon: SvgPicture.asset(
-                          imageUrl == null
-                              ? 'assets/svg/menuicon.svg'
-                              : imageUrl!,
+                          showBackButton
+                              ? 'assets/svg/arrowback.svg'
+                              : imageUrl == null
+                                  ? 'assets/svg/menuicon.svg'
+                                  : imageUrl!,
                           // height: 10,
                           // fit: BoxFit.fill,
                           color: Colors.white,

@@ -20,7 +20,7 @@ class BookItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     CartModel cartModel = CartModel(
-        item_user_id: book.usersId!,
+        item_user_id: book.user_id!,
         item_id: book.id,
         title: book.title,
         price: book.price,

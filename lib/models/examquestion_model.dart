@@ -33,6 +33,7 @@ class ExamQuestionModel {
         "id": id,
         "question": question,
         "answer": answer,
+        "selectedAnswer": selectedAnswer,
         "options": options,
         "createAt": DateTime.now().toString(),
         // "createAt": DateTime.now().toString(),

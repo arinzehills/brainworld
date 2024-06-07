@@ -1,3 +1,4 @@
+import 'package:brainworld/constants/consts.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
@@ -13,6 +14,7 @@ class MyButton extends StatelessWidget {
   List<Color>? gradientColors;
   final VoidCallback pressed;
   Widget? child;
+  Color? color;
 
   double? fontSize;
 
@@ -27,6 +29,7 @@ class MyButton extends StatelessWidget {
     this.widthRatio,
     this.isGradientButton = false,
     this.loadingState = false,
+    this.color,
     this.gradientColors,
     required this.pressed,
   });
@@ -48,6 +51,11 @@ class MyButton extends StatelessWidget {
           width: MediaQuery.of(context).size.width * (widthRatio ?? 0.9),
           height: height ?? 62,
           decoration: BoxDecoration(
+            color: color == null
+                ? null
+                : disabled || loadingState
+                    ? color!.withOpacity(0.4)
+                    : color,
             border: withBorder ? Border.all(color: Colors.white) : null,
             gradient: gradientColors != null
                 ? LinearGradient(
@@ -71,12 +79,12 @@ class MyButton extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
+                      Constants.myText(
                         placeHolder,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Colors.white, fontSize: fontSize ?? 18),
+                        type: 'Normal',
+                        color: Colors.white,
                       ),
+                      Constants.rightMargin(child != null ? 12 : 0),
                       child ?? SizedBox(),
                     ],
                   ),

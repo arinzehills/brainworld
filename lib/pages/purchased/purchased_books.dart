@@ -24,7 +24,9 @@ class _PurchasedBooksState extends State<PurchasedBooks> {
             return buildLoading(context);
           }
           if (snapshot.data!.length == 0) {
-            return NoItemsWidget();
+            return NoItemsWidget(
+              message: "No Books Purchased",
+            );
           }
           var categories = [];
           for (var book in snapshot.data!) {

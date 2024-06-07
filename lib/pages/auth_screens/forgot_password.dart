@@ -141,7 +141,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                           if (response['success'] == true) {
                             setState(() => {});
                             snackBar(Login(), context,
-                                'Password sent to your email');
+                                'New password sent to your email');
                           } else {
                             setState(() => loading = false);
                             setState(() => error = response['message']);

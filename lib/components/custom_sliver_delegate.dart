@@ -1,12 +1,23 @@
+import 'dart:async';
 import 'dart:math';
 
+import 'package:brainworld/components/profile_user_image.dart';
+import 'package:brainworld/components/profile_user_widget.dart';
+import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/controllers/chat_controller.dart';
 import 'package:brainworld/controllers/chat_users_controller.dart';
+import 'package:brainworld/models/chat_users_model.dart';
+import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/chat.dart';
+import 'package:brainworld/pages/chats/chat_detail.dart';
+import 'package:brainworld/services/auth_service.dart';
+import 'package:brainworld/services/chats_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:iconly/iconly.dart';
+import 'package:provider/provider.dart';
 
 class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
   final double expandedHeight;
@@ -40,6 +51,10 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
     "assets/images/manwithpc.png",
     "assets/images/manwithpc.png",
   ];
+  var userHere;
+  getRecentChats() async {
+    return await ChatService.getUserRecentChats();
+  }
 
   @override
   Widget build(
@@ -50,12 +65,12 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
     final percent = proportion < 0 || proportion > 1 ? 0.0 : proportion;
 
     Size size = MediaQuery.of(context).size;
-    return
-        // SizedBox(
-        // height: expandedHeight + expandedHeight / 2,
-        // child:
-        StatefulBuilder(builder: (BuildContext context, StateSetter setState) {
-      print(chatUsersListController!.chatUsers.length);
+    return StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) {
+      // Timer.periodic(Duration(seconds: 15), (timer) {
+      //   setState(() {});
+      // });
+
       return Stack(
         children: [
           Padding(
@@ -72,48 +87,59 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
                   top: 80,
                   right: 1,
                 ),
-                child: Wrap(
-                  children: [
-                    Chat().buildText(title: 'Quick Chat'),
-                    Container(
-                        height: 90,
-                        width: double.infinity,
-                        child: chatUsersListController!.chatUsers.length == 0
-                            ? ListView.builder(
-                                scrollDirection: Axis.horizontal,
-                                itemCount: 4,
-                                itemBuilder: (context, index) {
-                                  return Skeleton(
-                                    width: 75,
-                                  );
-                                })
-                            : Obx(
-                                () => ListView.builder(
-                                    scrollDirection: Axis.horizontal,
-                                    itemCount: chatUsersListController!
-                                        .chatUsers
-                                        .sublist(
-                                            0,
-                                            min(
+                child: chatUsersListController!.chatUsers.length < 1
+                    ? SizedBox()
+                    : Wrap(
+                        children: [
+                          Chat().buildText(title: 'Quick Chat'),
+                          FutureBuilder(
+                              future: AuthService().getuserFromStorage(),
+                              builder: (context, snapshot) {
+                                if (!snapshot.hasData) {
+                                  return SizedBox(height: 50, child: Loading());
+                                }
+                                var user = snapshot.data;
+
+                                return Container(
+                                    height: 90,
+                                    width: double.infinity,
+                                    child: Obx(
+                                      () => ListView.builder(
+                                          scrollDirection: Axis.horizontal,
+                                          itemCount: chatUsersListController!
+                                              .chatUsers
+                                              .sublist(
+                                                  0,
+                                                  min(
+                                                      chatUsersListController!
+                                                          .chatUsers.length,
+                                                      5))
+                                              .length,
+                                          // shrinkWrap: true,
+                                          //  padding: EdgeInsets.only(top: 10,bottom: 10),
+                                          // physics: NeverScrollableScrollPhysics(),
+                                          itemBuilder: (context, index) {
+                                            ChatUsers chtUser =
                                                 chatUsersListController!
-                                                    .chatUsers.length,
-                                                5))
-                                        .length,
-                                    // shrinkWrap: true,
-                                    //  padding: EdgeInsets.only(top: 10,bottom: 10),
-                                    // physics: NeverScrollableScrollPhysics(),
-                                    itemBuilder: (context, index) {
-                                      return chatUsersListController!
-                                                  .chatUsers.length <
-                                              1
-                                          ? Center(
-                                              child: Chat().buildText(
-                                                title:
-                                                    "have not started any conversation",
-                                              ),
-                                            )
-                                          : GestureDetector(
-                                              onTap: () {},
+                                                    .chatUsers[index];
+
+                                            return GestureDetector(
+                                              onTap: () {
+                                                Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          ChangeNotifierProvider(
+                                                        create: (context) =>
+                                                            ChatController(),
+                                                        child: ChatDetail(
+                                                          sendersId: user.id,
+                                                          clickeduserid: chtUser
+                                                              .sendersId!,
+                                                        ),
+                                                      ),
+                                                    ));
+                                              },
                                               child: Padding(
                                                   padding:
                                                       const EdgeInsets.only(
@@ -121,44 +147,45 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
                                                           right: 10,
                                                           bottom: 10),
                                                   child: Container(
-                                                    height: 0,
-                                                    width: size.width * 0.20,
-                                                    decoration: BoxDecoration(
+                                                      height: 0,
+                                                      width: size.width * 0.22,
+                                                      decoration: BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.all(
+                                                                  Radius
+                                                                      .circular(
+                                                                          19)),
+                                                          color: Colors.white,
+                                                          boxShadow: [
+                                                            BoxShadow(
+                                                                color: Colors
+                                                                    .black
+                                                                    .withOpacity(
+                                                                        0.1),
+                                                                blurRadius: 30,
+                                                                spreadRadius: 0,
+                                                                offset: Offset(
+                                                                    5, 20))
+                                                          ]),
+                                                      child: ClipRRect(
                                                         borderRadius:
-                                                            BorderRadius.all(
-                                                                Radius.circular(
-                                                                    19)),
-                                                        color: Colors.white,
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                              color: Colors
-                                                                  .black
-                                                                  .withOpacity(
-                                                                      0.1),
-                                                              blurRadius: 30,
-                                                              spreadRadius: 0,
-                                                              offset:
-                                                                  Offset(5, 20))
-                                                        ]),
-                                                    child: Center(
-                                                      child: Column(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .center,
-                                                        children: [
-                                                          Image.asset(
-                                                            imgUrl[index],
-                                                            height: 70,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  )),
+                                                            BorderRadius
+                                                                .circular(10),
+                                                        child: ProfileUserImage(
+                                                            userId: user!.id ==
+                                                                    chtUser
+                                                                        .sendersId
+                                                                ? chtUser
+                                                                    .recieversId!
+                                                                : chtUser
+                                                                    .sendersId!),
+                                                      ))),
                                             );
-                                    }),
-                              )),
-                  ],
-                ),
+                                          }),
+                                    ));
+                              }),
+                        ],
+                      ),
               ),
             ),
           ),

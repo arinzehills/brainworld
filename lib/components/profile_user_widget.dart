@@ -3,8 +3,10 @@ import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/user.dart';
+import 'package:brainworld/pages/user/creators_profile.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class ProfileUserWidget extends StatefulWidget {
   const ProfileUserWidget(
@@ -66,7 +68,6 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
 
   @override
   Widget build(BuildContext context) {
-    print(loading);
     return Padding(
       padding: const EdgeInsets.only(
         top: 0.6,
@@ -90,7 +91,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
   }
 
   Widget _buildProfile(loading) => loading || user == null
-      ? Wrap(children: [
+      ? Row(children: [
           Skeleton(
               width: widget.skeltonWidth ?? 65,
               height: widget.skeltonWidth ?? 65),
@@ -98,10 +99,12 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Skeleton(
-                width: size(context).width * 0.51,
+                width:
+                    size(context).width * (widget.containerWidthRatio - 0.25),
               ),
               Skeleton(
-                width: size(context).width * 0.4,
+                width:
+                    size(context).width * (widget.containerWidthRatio - 0.35),
               ),
               widget.skeltonWidth == null
                   ? Skeleton(width: 80, height: 12)
@@ -113,6 +116,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
           // shape: RoundedRectangleBorder(
           //   side: BorderSide(width: 0.5, color: myhomepageBlue),
           // ),
+          onTap: (() => Get.to(CreatorsProfile(user_id: user!.id))),
           horizontalTitleGap: widget.tileGap,
           leading: GestureDetector(
             child: ClipRRect(
@@ -155,6 +159,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                 (widget.isUserSubtitle
                     ? '${user!.full_name}, ${widget.subTitle}'
                     : widget.subTitle ?? 'February 21, 2022'),
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: widget.subTitleColor ?? textGreyColor, fontSize: 13),
               ),

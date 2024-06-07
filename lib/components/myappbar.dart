@@ -13,12 +13,13 @@ class MyAppMenuBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.imageUrl,
     this.iconsColor,
-    bool isBackButton = false,
+    this.isBackButton = false,
     this.showRightIcons = true,
   }) : super(key: key);
 
   final String title;
   bool showRightIcons;
+  bool isBackButton;
   Color? iconsColor;
   String? imageUrl;
 
@@ -51,13 +52,19 @@ class MyAppMenuBar extends StatelessWidget implements PreferredSizeWidget {
           width: 10,
           child: IconButton(
             onPressed: () => {
-              if (imageUrl == null)
+              if (!isBackButton)
                 {Scaffold.of(context).openDrawer()}
+              else if (isBackButton)
+                {Navigator.pop(context)}
               else
                 {Navigator.pop(context)}
             },
             icon: SvgPicture.asset(
-                imageUrl == null ? 'assets/svg/menuicon.svg' : imageUrl!,
+                !isBackButton
+                    ? 'assets/svg/menuicon.svg'
+                    : isBackButton
+                        ? 'assets/svg/arrowback.svg'
+                        : imageUrl!,
                 // height: 100,
                 // fit: BoxFit.fill,
                 color: iconsColor ?? Colors.black,

@@ -3,9 +3,13 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:flutter/material.dart';
 
 class NoItemsWidget extends StatelessWidget {
-  const NoItemsWidget({Key? key, this.message, this.isComingSoon = false})
+  const NoItemsWidget(
+      {Key? key,
+      this.message,
+      this.isComingSoon = false,
+      this.showButton = true})
       : super(key: key);
-  final bool isComingSoon;
+  final bool isComingSoon, showButton;
   final String? message;
   @override
   Widget build(BuildContext context) {
@@ -27,13 +31,14 @@ class NoItemsWidget extends StatelessWidget {
           SizedBox(
             height: 10,
           ),
-          MyButton(
-              placeHolder: isComingSoon ? "Coming Soon" : "Start",
-              pressed: () {},
-              isOval: true,
-              widthRatio: 0.5,
-              isGradientButton: true,
-              gradientColors: myOrangeGradientTransparent)
+          if (showButton)
+            MyButton(
+                placeHolder: isComingSoon ? "Coming Soon" : "Start",
+                pressed: () {},
+                isOval: true,
+                widthRatio: 0.5,
+                isGradientButton: true,
+                gradientColors: myOrangeGradientTransparent)
         ],
       ),
     );

@@ -32,7 +32,6 @@ class _JoinExamWelcomeState extends State<JoinExamWelcome> {
     return Scaffold(
       body: Column(children: [
         NormalCurveContainer(
-          size: size(context),
           height: size(context).height * 0.26,
           imageUrl: 'assets/svg/arrowback.svg',
           showDrawer: true,

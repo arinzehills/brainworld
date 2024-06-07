@@ -28,8 +28,9 @@ class _BookMarksPageState extends State<BookMarksPage> {
       drawer: MyDrawer(),
       appBar: MyAppMenuBar(
         title: 'Book Marks',
-        imageUrl: 'assets/svg/arrowback.svg',
+        isBackButton: true,
         iconsColor: myhomepageBlue,
+        showRightIcons: false,
       ),
       body: Container(
         // height: size(context).height * 0.98,
@@ -109,7 +110,7 @@ class _BookMarksPageState extends State<BookMarksPage> {
                   MyDialogs.generalDialog(context,
                       message: 'Remove item from Bookmark?',
                       height: 300,
-                      buttonLabels: {'onClick': () => onDeleteItem(post)});
+                      confirmClick: () => onDeleteItem(post));
                   // var res = await BookmarkService.saveToBookMark(widget.post);
                 },
               ),

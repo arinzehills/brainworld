@@ -14,7 +14,7 @@ import '../chat_detail.dart';
 
 class ChatListWidget extends StatefulWidget {
   String userid;
-  String clickedEmail;
+  String clickedUserId;
   Socket socket;
   String name;
   String? messageText;
@@ -24,7 +24,7 @@ class ChatListWidget extends StatefulWidget {
   ChatListWidget(
       {required this.userid,
       required this.name,
-      required this.clickedEmail,
+      required this.clickedUserId,
       required this.socket,
       @required this.messageText,
       @required this.imageUrl,
@@ -71,10 +71,10 @@ class _ChatListWidgetState extends State<ChatListWidget> {
               builder: (_) => ChangeNotifierProvider(
                 create: (context) => ChatController(),
                 child: ChatDetail(
-                    sendersid: userData['_id'],
+                    sendersId: userData['_id'],
                     clickeduserid: widget.userid,
                     senderEmail: userData['email'],
-                    clickedEmail: widget.clickedEmail,
+                    // clickedEmail: widget.clickedEmail,
                     name: widget.name),
               ),
               //   {
@@ -109,29 +109,30 @@ class _ChatListWidgetState extends State<ChatListWidget> {
                 ),
               ]),
           child: Row(
-            // mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               ProfileUserWidget(
                 userId: widget.userid,
                 // isUtilityType: true,
-                containerWidthRatio: 0.73,
+                containerWidthRatio: 0.60,
                 withGapBwText: true,
                 imageHeight: 60,
                 showbgColor: false,
                 imageWidth: 60,
-                // comment: widget.post.comments!.last['comment'],
+                subTitle: widget.messageText,
               ),
               Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  // Text(
-                  //   widget.messageText!,
-                  //   style: TextStyle(
-                  //     fontSize: 13, color: myhomepageBlue,
-                  //     // fontWeight: widget.isMessageRead?FontWeight.bold:FontWeight.normal
-                  //   ),
-                  // ),
+                  Text(
+                    widget.time!,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10, color: myhomepageBlue,
+                      // fontWeight: widget.isMessageRead?FontWeight.bold:FontWeight.normal
+                    ),
+                  ),
                   Container(
                     height: 17,
                     width: 17,

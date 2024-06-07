@@ -30,7 +30,6 @@ class NothingYetWidget extends StatelessWidget {
       children: [
         isFullPage
             ? NormalCurveContainer(
-                size: size,
                 height: size.height * 0.22,
                 showDrawer: false,
                 container_radius: 90,
@@ -63,13 +62,13 @@ class NothingYetWidget extends StatelessWidget {
             children: [
               Image.asset(
                 'assets/images/${imageURL ?? 'librarybooks.png'}',
-                height: 240,
+                height: 180,
               ),
               Text(
                 pageHeader,
                 style: TextStyle(
                     color: myhomepageBlue.withOpacity(0.7),
-                    fontSize: 32,
+                    fontSize: 28,
                     fontWeight: FontWeight.w500),
               ),
               Text(

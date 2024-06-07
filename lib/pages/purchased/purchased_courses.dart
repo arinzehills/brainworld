@@ -6,8 +6,11 @@ import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/posts_model.dart';
+import 'package:brainworld/pages/upload/course/course_desc.dart';
+import 'package:brainworld/pages/upload/course_detail.dart';
 import 'package:brainworld/services/order_service.dart';
 import 'package:flutter/material.dart';
+import 'package:get/route_manager.dart';
 
 class PurchasedCourses extends StatefulWidget {
   const PurchasedCourses({Key? key}) : super(key: key);
@@ -36,36 +39,43 @@ class _PurchasedCoursesState extends State<PurchasedCourses> {
               itemBuilder: (context, index) {
                 var course = snapshot.data![index];
                 print(UrlToReadable.urlToReadableURL(course.videoURL!, '.png'));
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0, right: 8),
-                      child: Container(
-                        height: 230,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
+                return GestureDetector(
+                  onTap: () {
+                    Get.to(CourseDescPage(
+                      course: course,
+                    ));
+                  },
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8.0, right: 8),
+                        child: Container(
+                          height: 230,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: LinearGradient(
+                                  colors: mysocialblueGradient,
+                                  begin: Alignment.topCenter)),
+                          child: ClipRRect(
                             borderRadius: BorderRadius.circular(16),
-                            gradient: LinearGradient(
-                                colors: mysocialblueGradient,
-                                begin: Alignment.topCenter)),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: MyCachedNetworkImage(
-                              imgUrl: UrlToReadable.urlToReadableURL(
-                                  course.videoURL!, '.png')),
+                            child: MyCachedNetworkImage(
+                                imgUrl: UrlToReadable.urlToReadableURL(
+                                    course.videoURL!, '.png')),
+                          ),
                         ),
                       ),
-                    ),
-                    Align(
-                      alignment: Alignment(-1, 0),
-                      child: ProfileUserWidget(
-                        userId: course.user_id!,
-                        isUserSubtitle: true,
-                        comment: course.title,
-                        subTitle: course.postedOn,
-                      ),
-                    )
-                  ],
+                      Align(
+                        alignment: Alignment(-1, 0),
+                        child: ProfileUserWidget(
+                          userId: course.user_id!,
+                          isUserSubtitle: true,
+                          comment: course.title,
+                          subTitle: course.postedOn,
+                        ),
+                      )
+                    ],
+                  ),
                 );
               });
         });

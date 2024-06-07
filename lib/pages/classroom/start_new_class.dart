@@ -49,9 +49,8 @@ class _StartNewClassState extends State<StartNewClass> {
       body: Column(
         children: [
           NormalCurveContainer(
-            size: size,
             height: size.height * 0.21,
-            // showDrawer: true,
+            showBackButton: true,
             container_radius: 90,
             // pagetitle: '2',
             widget: Padding(

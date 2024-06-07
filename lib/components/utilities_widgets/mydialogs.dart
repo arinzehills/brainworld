@@ -73,51 +73,106 @@ class MyDialogs {
     );
   }
 
-  static Future generalDialog(context,
-      {bg, buttonLabels, double? height, message}) {
+  static Future generalDialog(
+    context, {
+    bg,
+    confirmLabel,
+    confirmClick,
+    double? height,
+    title,
+    message,
+  }) {
     return showDialog(
         context: context,
-        builder: (context) => AlertDialog(
-            backgroundColor: bg ?? Color.fromARGB(255, 203, 222, 254),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            content: Container(
-              height: height ?? 357,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
+        builder: (context) => GeneralDialogue(
+              bg: bg,
+              title: title,
+              message: message,
+              confirmLabel: confirmLabel,
+              confirmClick: confirmClick ?? () {},
+              height: height,
+            ));
+  }
+}
+
+class GeneralDialogue extends StatefulWidget {
+  final Color? bg;
+  final String? title;
+  final String? message;
+  final String confirmLabel;
+  final Function confirmClick;
+
+  final double? height;
+
+  GeneralDialogue({
+    this.bg,
+    this.title,
+    this.message,
+    required this.confirmLabel,
+    required this.confirmClick,
+    this.height,
+  });
+
+  @override
+  _GeneralDialogueState createState() => _GeneralDialogueState();
+}
+
+class _GeneralDialogueState extends State<GeneralDialogue> {
+  bool loading = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+        backgroundColor: widget.bg ?? Color.fromARGB(255, 203, 222, 254),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        content: Container(
+          height: widget.height ?? 357,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              IconButton(
+                  onPressed: () {},
+                  icon: Icon(
+                    Icons.info,
+                    size: 52,
+                    color: Color.fromARGB(255, 255, 255, 255),
+                  )),
+              Constants.myText(
+                widget.title ?? '',
+                type: 'Big',
+                color: myhomepageBlue,
+              ),
+              Constants.topMargin(10),
+              Text(
+                widget.message ?? 'Data Text here...',
+                textAlign: TextAlign.center,
+              ),
+              Spacer(),
+              Row(
                 children: [
-                  IconButton(
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.info,
-                        size: 52,
-                        color: Color.fromARGB(255, 255, 255, 255),
-                      )),
-                  Constants.topMargin(20),
-                  Text(message ?? 'Data Text here...'),
+                  MyButton(
+                    placeHolder: 'No',
+                    widthRatio: 0.25,
+                    pressed: () => Navigator.pop(context),
+                    gradientColors: myOrangeGradientTransparent,
+                  ),
                   Spacer(),
-                  Row(
-                    children: [
-                      MyButton(
-                        placeHolder: 'No',
-                        widthRatio: 0.25,
-                        pressed: () => Navigator.pop(context),
-                        gradientColors: myOrangeGradientTransparent,
-                      ),
-                      Spacer(),
-                      MyButton(
-                        placeHolder: 'Yes',
-                        widthRatio: 0.25,
-                        pressed: buttonLabels != null
-                            ? buttonLabels['onClick']
-                            : () {},
-                        gradientColors: myblueGradientTransparent,
-                      )
-                    ],
+                  MyButton(
+                    placeHolder: widget.confirmLabel ?? 'Yes',
+                    widthRatio: 0.25,
+                    loadingState: loading,
+                    pressed: () async {
+                      setState(() => loading = true);
+                      await widget.confirmClick();
+                      setState(() => loading = false);
+                    },
+                    gradientColors: myblueGradientTransparent,
                   )
                 ],
-              ),
-            )));
+              )
+            ],
+          ),
+        ));
   }
 }

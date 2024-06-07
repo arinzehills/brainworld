@@ -46,7 +46,6 @@ class _AddPollState extends State<AddPoll> {
                   style: TextStyle(color: Colors.white),
                 )),
               ),
-              size: size(context),
               height: size(context).height * 0.22),
           Constants.topMargin(30),
           Padding(

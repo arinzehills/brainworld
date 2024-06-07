@@ -49,4 +49,26 @@ class ExamsService {
     // Navigator.pop(context);
     return listOfExams;
   }
+
+  Future submitExam(ExamModel exam, List<ExamQuestionModel> questions) async {
+    var user = await AuthService().getuserFromStorage();
+    var data = {
+      'exams_id': exam.id,
+      'course': exam.title,
+      'listOfQuestionsAnswers': questions.toList()
+    };
+    print(questions.toList());
+    Response res = await AuthService()
+        .postData(data, 'exams/submitUserExamAnswer?token=${user!.token}');
+    print(res.body);
+    var resJson = json.decode(res.body);
+  }
+
+  Future getExamResult(String exams_id) async {
+    var user = await AuthService().getuserFromStorage();
+    Response res = await AuthService().postData(
+        {'exams_id': exams_id}, 'exams/getUserExamResult?token=${user!.token}');
+    // print(res.body);
+    return json.decode(res.body);
+  }
 }

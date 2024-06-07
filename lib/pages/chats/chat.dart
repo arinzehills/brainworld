@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'package:brainworld/components/custom_sliver_delegate.dart';
 import 'package:brainworld/components/drawer.dart';
 import 'package:brainworld/components/myappbar.dart';
+import 'package:brainworld/components/no_items_widget.dart';
 import 'package:brainworld/components/utilities_widgets/loading.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/controllers/chat_controller.dart';
 import 'package:brainworld/controllers/chat_users_controller.dart';
+import 'package:brainworld/models/chat_users_model.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/components/chat_list_widget.dart';
 import 'package:brainworld/models/message.dart';
@@ -71,31 +73,18 @@ class Chat extends StatefulWidget {
 
 class _ChatState extends State<Chat> {
   late Socket socket;
-  var user;
-  ChatUsersController chatUsersListController = ChatUsersController();
 
+  ChatUsersController chatUsersListController = ChatUsersController();
+  var user;
+  bool loading = false;
   // List<User> users = [];
   @override
   void initState() {
     super.initState();
     getUserFromStorage();
     socketServer();
-    socket.emit('_getUsers', {'senderEmail': 'arinzehill@gmail.com'});
-    socket.on('_allUsers', (allUsers) {
-      // print(allUsers);
-
-      for (var userFrom in allUsers) {
-        // users.add(_users);
-        if (this.mounted) {
-          if (userFrom['email'] != user.email) {
-            setState(() {
-              chatUsersListController.chatUsers.add(User.fromJson(userFrom));
-            });
-          }
-        }
-      }
-      // socket.close();
-    });
+    // Future.delayed(Duration(microseconds: 2));
+    getUsers();
   }
 
   getUserFromStorage() async {
@@ -113,12 +102,6 @@ class _ChatState extends State<Chat> {
 
   void socketServer() {
     try {
-      //Configure socket Transport
-      // socket = io(generalUrl, <String, dynamic>{
-      //   "transports": ["websocket"],
-      //   'autoConnect': false,
-      //   // 'forceNew': true
-      // });
       socket = io(
           socketUrl,
           OptionBuilder().setTransports(['websocket']) // for Flutter or Dart VM
@@ -133,39 +116,30 @@ class _ChatState extends State<Chat> {
     }
   }
 
-  void getUsers() {
-    socket.emit('_getUsers', {'senderEmail': 'arinzehill@gmail.com'});
-    socket.on('_allUsers', (allUsers) {
-      // print(allUsers);
+  void getUsers() async {
+    setState(() => loading = true);
+    var id =
+        await AuthService().getuserFromStorage().then((value) => value!.id);
+    socket.emit('_getUsersChats', {'sendersId': id ?? 'arinzehill@gmail.com'});
+    socket.on('_allUsersChats', (allUsersChats) {
       chatUsersListController.chatUsers.clear();
-
-      for (var user in allUsers) {
-        // users.add(_users);
+      for (var chats in allUsersChats) {
+        var chtUser = ChatUsers.fromJson(chats);
         if (this.mounted) {
-          if (user['email'] !=
-              Provider.of<User>(context, listen: false).email) {
-            setState(() {
-              chatUsersListController.chatUsers.add(User.fromJson(user));
-            });
-          }
+          setState(() {
+            chatUsersListController.chatUsers.add(chtUser);
+          });
         }
       }
       // socket.close();
     });
+    setState(() => loading = false);
   }
 
-  List<String> imgUrl = [
-    "assets/images/glory.png",
-    "assets/images/GUC.jpeg",
-    "assets/images/glory.png",
-    "assets/images/green native.png",
-  ];
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
     int empty = 0;
-    print('chatUsersListController.chatUsers.length');
-    print(chatUsersListController.chatUsers.length);
 
     return Scaffold(
       drawer: MyDrawer(),
@@ -175,7 +149,7 @@ class _ChatState extends State<Chat> {
           RefreshIndicator(
             onRefresh: () async {
               await Future.delayed(Duration(seconds: 1));
-              getUsers();
+              // getUsers();
             },
             child: CustomScrollView(shrinkWrap: true, slivers: <Widget>[
               SliverPersistentHeader(
@@ -194,7 +168,7 @@ class _ChatState extends State<Chat> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       widget.buildText(title: 'Messages'),
-                      chatUsersListController.chatUsers.length == 0
+                      loading
                           ? ListView.builder(
                               itemCount: 5,
                               physics: ScrollPhysics(),
@@ -203,38 +177,38 @@ class _ChatState extends State<Chat> {
                                 return buildSkeleton(context);
                               })
                           : Obx(
-                              () => ListView.builder(
-                                itemCount:
-                                    chatUsersListController.chatUsers.length,
-                                shrinkWrap: true,
-                                padding: EdgeInsets.only(top: 16),
-                                physics: ScrollPhysics(),
-                                itemBuilder: (context, index) {
-                                  if (chatUsersListController.chatUsers.length <
-                                      1) {
-                                    return Chat().buildNoChats(
-                                        "have not started any conversation",
-                                        size);
-                                  } else {
-                                    return ChatListWidget(
-                                      socket: socket,
-                                      userid: chatUsersListController
-                                          .chatUsers[index].id,
-                                      clickedEmail: chatUsersListController
-                                          .chatUsers[index].email,
-                                      name: chatUsersListController
-                                          .chatUsers[index].full_name,
-                                      messageText: chatUsersListController
-                                          .chatUsers[index].email,
-                                      // imageUrl: imgUrl[index],
-                                      // time: users[index].createdAt,
-                                      // isMessageRead: (index == 0 || index == 3)
-                                      //     ? true
-                                      //     : false,
-                                    );
-                                  }
-                                },
-                              ),
+                              () => chatUsersListController.chatUsers.length < 1
+                                  ? NoItemsWidget(
+                                      message:
+                                          "You have not started any conversation",
+                                      showButton: false,
+                                    )
+                                  : ListView.builder(
+                                      itemCount: chatUsersListController
+                                          .chatUsers.length,
+                                      shrinkWrap: true,
+                                      padding: EdgeInsets.only(top: 16),
+                                      physics: ScrollPhysics(),
+                                      itemBuilder: (context, index) {
+                                        ChatUsers chtUser =
+                                            chatUsersListController
+                                                .chatUsers[index];
+                                        return ChatListWidget(
+                                          socket: socket,
+                                          userid: user.id == chtUser.sendersId
+                                              ? chtUser.recieversId!
+                                              : chtUser
+                                                  .sendersId!, //if the current user is the sender just
+                                          clickedUserId: chtUser.recieversId!,
+                                          name: '',
+                                          messageText: chtUser.messageText,
+                                          // imageUrl: imgUrl[index],
+                                          time: chtUser.sentAt,
+                                          // isMessageRead: (index == 0 || index == 3)
+                                          //     ? true
+                                          //     : false,
+                                        );
+                                      }),
                             ),
                     ],
                   ),

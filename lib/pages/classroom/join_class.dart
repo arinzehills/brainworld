@@ -36,7 +36,6 @@ class _JoinAClassState extends State<JoinAClass> {
           child: Column(
         children: [
           NormalCurveContainer(
-            size: size,
             height: size.height * 0.21,
             // showDrawer: true,
             container_radius: 90,

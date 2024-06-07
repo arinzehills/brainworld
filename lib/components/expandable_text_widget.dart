@@ -27,32 +27,36 @@ class _ExpandableTextWidgetState extends State<ExpandableTextWidget> {
   @override
   Widget build(BuildContext context) {
     print(widget.text.length);
-    print(flag);
+    print('secondHalf');
 
     return Container(
       child: secondHalf.length == ''
           ? Text(widget.text)
           : Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(flag ? firstHalf : widget.text),
-                GestureDetector(
-                  onTap: (() => setState(() => {flag = !flag})),
-                  child: Row(
-                    children: [
-                      Text(
-                        flag ? 'Show more' : 'Show less',
-                        style: TextStyle(
-                            color: myhomepageBlue, fontWeight: FontWeight.w500),
-                      ),
-                      Icon(
-                          flag
-                              ? IconlyLight.arrow_down_2
-                              : IconlyLight.arrow_up_2,
-                          size: 18,
-                          color: myhomepageBlue)
-                    ],
-                  ),
-                )
+                if (secondHalf != '')
+                  GestureDetector(
+                    onTap: (() => setState(() => {flag = !flag})),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          flag ? 'Show more' : 'Show less',
+                          style: TextStyle(
+                              color: myhomepageBlue,
+                              fontWeight: FontWeight.w500),
+                        ),
+                        Icon(
+                            flag
+                                ? IconlyLight.arrow_down_2
+                                : IconlyLight.arrow_up_2,
+                            size: 18,
+                            color: myhomepageBlue)
+                      ],
+                    ),
+                  )
               ],
             ),
     );

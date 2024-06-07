@@ -36,18 +36,19 @@ class _ChatDetailState extends State<ChatDetail> {
   ChatController chatController = ChatController();
   List<UsersMessage> userMessage = [
     UsersMessage(
-      name: "Jorge Henry",
-      messageText: "Hey where are you?",
-      imageURL: "assets/uploads_blue.png",
-      // createdAt: "31 Mar",
-      sendersid: 'him',
-    ),
+        name: "Jorge Henry",
+        messageText: "Hey where are you?",
+        imageURL: "assets/uploads_blue.png",
+        // createdAt: "31 Mar",
+        sendersId: 'him',
+        recieversId: 'you'),
     UsersMessage(
       name: "Andrey Jones",
       messageText: "Can you please share the file?",
       imageURL: "assets/uploads_blue.png",
       // createdAt: "24 Feb",
-      sendersid: 'me',
+      sendersId: 'me',
+      recieversId: 'you',
     ),
   ];
 

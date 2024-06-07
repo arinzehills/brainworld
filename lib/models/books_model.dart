@@ -9,7 +9,7 @@ String BookModelToJson(BookModel data) => json.encode(data.toJson());
 class BookModel {
   BookModel({
     this.id,
-    this.usersId,
+    this.user_id,
     required this.title,
     this.author,
     this.description,
@@ -23,7 +23,7 @@ class BookModel {
   });
 
   String? id;
-  String? usersId;
+  String? user_id;
   String title;
   String? description;
   String? category;
@@ -37,7 +37,7 @@ class BookModel {
 
   factory BookModel.fromJson(Map<String, dynamic> json) => BookModel(
         id: json["_id"],
-        usersId: json["usersId"],
+        user_id: json["user_id"],
         title: json["title"],
         author: json["author"] ?? '',
         description: json["description"] ?? '',
@@ -55,7 +55,7 @@ class BookModel {
 
   Map<String, dynamic> toJson() => {
         "id": id,
-        "usersId": usersId,
+        "user_id": user_id,
         "title": title,
         "author": author,
         "description": description,

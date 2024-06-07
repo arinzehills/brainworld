@@ -24,6 +24,12 @@ class Constants {
     return (((bytes / pow(k, i)).toStringAsFixed(dm)) + ' ' + sizes[i]);
   }
 
+  static Widget rightMargin(double margin) {
+    return Container(
+      margin: EdgeInsets.only(right: margin),
+    );
+  }
+
   static Widget topMargin(double margin) {
     return Container(
       margin: EdgeInsets.only(top: margin),
@@ -43,12 +49,13 @@ class Constants {
     );
   }
 
-  static Widget myText(text, {type, italize = false, color, maxLines}) =>
+  static Widget myText(text, {type, italize = false, color, maxLines, align}) =>
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 2.0),
         child: Text(
           text ?? 'text',
           maxLines: maxLines,
+          textAlign: align,
           style: TextStyle(
               fontStyle: italize ? FontStyle.italic : null,
               overflow: TextOverflow.ellipsis,
@@ -58,8 +65,10 @@ class Constants {
               fontSize: type == 'Big'
                   ? 20
                   : type == 'Medium'
-                      ? 15
-                      : 10),
+                      ? 16
+                      : type == 'Normal'
+                          ? 14
+                          : 12),
         ),
       );
 
@@ -67,6 +76,29 @@ class Constants {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: color ?? myhomepageBlue,
         content: Text(message ?? 'Logged In Successfully')));
+  }
+
+  static statusText(status, {isCircular = true}) {
+    Color textColor = status == 'success'
+        ? success
+        : status == 'failed'
+            ? danger
+            : status == 'pending'
+                ? Colors.orangeAccent
+                : Colors.blueAccent; //reversed
+    return Container(
+      // height: 5,
+      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+      decoration: BoxDecoration(
+          color: textColor.withOpacity(0.2),
+          borderRadius: BorderRadius.circular(10).copyWith(
+            topLeft: !isCircular ? Radius.zero : Radius.circular(10),
+          )),
+      child: Constants.myText(
+        status,
+        color: textColor,
+      ),
+    );
   }
 
   static lottieSuccessStatus(BuildContext context,

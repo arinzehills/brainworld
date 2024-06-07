@@ -52,8 +52,7 @@ class _AddToBooksState extends State<AddToBooks> {
             child: Column(
       children: [
         NormalCurveContainer(
-          size: size,
-          // showDrawer: true,
+          showBackButton: true,
           height: size.height * 0.21,
           imageUrl: 'assets/svg/arrowback.svg',
           container_radius: 90,

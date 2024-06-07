@@ -7,10 +7,12 @@ import 'package:brainworld/components/my_button.dart';
 import 'package:brainworld/components/normal_curve_container.dart';
 import 'package:brainworld/components/utilities_widgets/gradient_text.dart';
 import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
+import 'package:brainworld/components/utilities_widgets/mydialogs.dart';
 import 'package:brainworld/constants/api_utils_constants.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/pages/upload/course/model/course.dart';
 import 'package:brainworld/pages/upload/course/model/course_tile.dart';
+import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/services/course_service.dart';
 
 import 'package:file_picker/file_picker.dart';
@@ -96,7 +98,6 @@ class _UploadCourseState extends State<UploadCourse> {
               builder: (context) => Column(
                 children: [
                   NormalCurveContainer(
-                    size: size,
                     height: size.height * 0.17,
                     showDrawer: false,
                     container_radius: 90,
@@ -164,33 +165,13 @@ class _UploadCourseState extends State<UploadCourse> {
                       loadingState: loading,
                       placeHolder: 'UPLOAD',
                       pressed: () async {
-                        setState(() => {loading = true});
-                        var course = new Course(
-                            usersid: user(context).id,
-                            courseTitle: widget.courseinfo!.courseTitle,
-                            description: widget.courseinfo!.description,
-                            requirements: widget.courseinfo!.requirements,
-                            price: widget.courseinfo!.price,
-                            category: widget.courseinfo!.category,
-                            package: widget.courseinfo!.package,
-                            videoURL: videoURL,
-                            filenames: widget.courseinfo!.filenames,
-                            files: widget.courseinfo!.files,
-                            subTitles: subtitles,
-                            video: widget.courseinfo!.video,
-                            videos: videos);
-                        print(course.usersid);
-                        var res = await CourseService().addCourse(course);
-                        var response = json.decode(res.body);
-                        print(response);
-                        if (response['success'] == true) {
-                          setState(() => loading = false);
-                          snackBar(BottomNavigation(), context,
-                              'Post added successfully');
-                        } else {
-                          setState(() => loading = false);
-                          setState(() => error = response['message']);
-                        }
+                        // setState(() => {loading = true});
+                        MyDialogs.generalDialog(context,
+                            confirmLabel: 'Yes',
+                            confirmClick: () => handleUploadCourse(),
+                            title: 'Submit Course?',
+                            message:
+                                'This course submitted will not be seen by others users until it is approved by the admin. Did u wish to continue?');
                       },
                       child: Padding(
                         padding: const EdgeInsets.only(left: 18.0),
@@ -205,6 +186,36 @@ class _UploadCourseState extends State<UploadCourse> {
         ]),
       ),
     );
+  }
+
+  handleUploadCourse() async {
+    var userId =
+        await AuthService().getuserFromStorage().then((value) => value!.id);
+
+    var course = new Course(
+        usersid: userId,
+        courseTitle: widget.courseinfo!.courseTitle,
+        description: widget.courseinfo!.description,
+        requirements: widget.courseinfo!.requirements,
+        price: widget.courseinfo!.price,
+        category: widget.courseinfo!.category,
+        package: widget.courseinfo!.package,
+        videoURL: videoURL,
+        filenames: widget.courseinfo!.filenames,
+        files: widget.courseinfo!.files,
+        subTitles: subtitles,
+        video: widget.courseinfo!.video,
+        videos: videos);
+    print(course.usersid);
+    var res = await CourseService().addCourse(course);
+    var response = json.decode(res.body);
+    if (response['success'] == true) {
+      setState(() => loading = false);
+      snackBar(BottomNavigation(), context, 'Post added successfully');
+    } else {
+      setState(() => loading = false);
+      setState(() => error = response['message']);
+    }
   }
 
   final _formKey = GlobalKey<FormState>();

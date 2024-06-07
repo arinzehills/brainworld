@@ -11,13 +11,13 @@ import 'package:brainworld/services/auth_service.dart';
 import 'package:path_provider/path_provider.dart';
 
 class OrderService {
-  static Future saveItem(item, orderType) async {
+  static Future saveItem(item, itemType) async {
     // this route is to save free books, courses
     print('itemid');
     print(item['id']);
     var data = {
       "item": item,
-      "orderType": orderType,
+      "itemType": itemType,
       "item_id": item['id'],
       "createdAt": DateTime.now().toString()
     };
@@ -37,7 +37,7 @@ class OrderService {
     return responseData;
   }
 
-  static Future<void> orderItems(cartItems, totalPrice) async {
+  static Future orderItems(cartItems, totalPrice) async {
     var user = await AuthService().getuserFromStorage();
     List items = [];
     for (var i = 0; i < cartItems.length; i++) {
@@ -54,13 +54,19 @@ class OrderService {
         },
         totalPrice: totalPrice,
         items: items);
-    AuthService().postData(order.toJson(), 'payment/orderItem');
+    var res = await AuthService().postData(order.toJson(), 'payment/orderItem');
+    var responseData = json.decode(res.body);
+    Constants.showTaost(
+        msg: responseData['message'],
+        bgcolor: responseData['success'] ? success : danger);
+    return responseData;
   }
 
   //get all purchased orders
   static Future getUserOrders() async {
     var user = await AuthService().getuserFromStorage();
-
+    print('user from storage at orders');
+    print(user!.toJson());
     var response = await AuthService()
         .postData({"token": user!.token}, 'payment/getUserOrders');
     var responseData = json.decode(response.body);

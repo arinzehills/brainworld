@@ -2,10 +2,10 @@ import 'package:intl/intl.dart';
 
 class MyDateFormatter {
   static format(format, datetime) => DateFormat(format).format(datetime);
-  static String dateFormatter({
-    required DateTime datetime,
-    bool showHours = false,
-  }) {
+  static String dateFormatter(
+      {required DateTime datetime,
+      bool showHours = false,
+      showOnlyTime = false}) {
     String dateNow = DateFormat('dd LLLL,yyyy').format(DateTime.now());
     String datetimeFormat = DateFormat('dd LLLL,yyyy').format(datetime);
     final yesterday = DateTime(
@@ -23,10 +23,14 @@ class MyDateFormatter {
           return '${differenceInTime} hours ago';
         }
       }
-      return 'Today at ${format('KK:mm a', datetime)}';
+      return showOnlyTime
+          ? "${format('KK:mm a', datetime)}"
+          : 'Today at ${format('KK:mm a', datetime)}';
     } else if (format('dd LLLL,yyyy', yesterday) ==
         format('dd LLLL,yyyy', datetime)) {
-      return 'Yesterday at ${format('KK:mm a', datetime)}';
+      return showOnlyTime
+          ? "${format('KK:mm a', datetime)}"
+          : 'Yesterday at ${format('KK:mm a', datetime)}';
     } else {
       return datetimeFormat;
     }

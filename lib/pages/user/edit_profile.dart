@@ -10,10 +10,13 @@ import 'package:brainworld/components/utilities_widgets/my_navigate.dart';
 import 'package:brainworld/components/utilities_widgets/radial-gradient.dart';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/pages/fullresourcepage/full_photo_page.dart';
+import 'package:brainworld/pages/homepage/components/reactionicon.dart';
+import 'package:brainworld/pages/user/bookmarks_page.dart';
 import 'package:brainworld/pages/user/profile.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'components/profile_list.dart';
@@ -97,8 +100,7 @@ class _EditProfileState extends State<EditProfile> {
                         builder: (context) => Column(
                           children: [
                             NormalCurveContainer(
-                              showDrawer: true,
-                              size: size,
+                              showBackButton: true,
                               height: size.height * 0.24,
                               pagetitle: 'Edit Profile',
                               imageUrl: 'assets/svg/arrowback.svg',
@@ -112,6 +114,18 @@ class _EditProfileState extends State<EditProfile> {
                                   ),
                                 ),
                               ),
+                              rightWidget: Center(
+                                  child: IconButton(
+                                onPressed: () {},
+                                icon: ReactionIcon(
+                                  iconUrl: 'assets/svg/saveposticon.svg',
+                                  iconHeight: 26,
+                                  iconColor: Colors.white,
+                                  onClick: () {
+                                    Get.to(BookMarksPage());
+                                  },
+                                ),
+                              )),
                             ),
                             Padding(
                               padding: const EdgeInsets.only(top: 28.0),

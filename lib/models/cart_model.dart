@@ -29,8 +29,8 @@ class CartModel {
   String? postedBy;
 
   factory CartModel.fromJson(Map<String, dynamic> json) => CartModel(
-      item_user_id: json["item_user_id"],
-      item_id: json["item_id"],
+      item_user_id: json["user_id"] ?? '',
+      item_id: json["post_id"],
       title: json["title"],
       price: json["price"] ?? '',
       imageUrl: json["imageUrl"],

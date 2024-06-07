@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/models/isnewuser_data_model.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:brainworld/models/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,14 +25,18 @@ class AuthService extends ChangeNotifier {
   final liverurl = '$generalUrl/';
   postData(data, apiUrl) async {
     // print('general' + generalUrl);
-    // print('dataup' + data.toString());
+    print('dataup' + data.toString());
     var fullUrl = liverurl + apiUrl;
     print(fullUrl);
-    return await http.post(
-      Uri.parse(fullUrl),
-      body: jsonEncode(data),
-      headers: _setHeader(),
-    );
+    try {
+      return await http.post(
+        Uri.parse(fullUrl),
+        body: jsonEncode(data),
+        headers: _setHeader(),
+      );
+    } catch (e) {
+      print(e.toString());
+    }
   }
 
   Future register(fullname, email, password) async {
@@ -42,6 +47,19 @@ class AuthService extends ChangeNotifier {
     };
     var response = await AuthService().postData(data, 'register');
     return setUserToStorage(response, true);
+  }
+
+  Future verifyUser(user_id, otp) async {
+    var data = {'user_id': user_id, 'otp': otp};
+    var response = await AuthService().postData(data, 'verifyUser');
+    return setUserToStorage(response, true);
+  }
+
+  Future resendOTP(email) async {
+    var response =
+        await AuthService().postData({'email': email}, 'resendVerificationOTP');
+    var body = json.decode(response.body);
+    return body;
   }
 
   Future login(email, password) async {
@@ -65,15 +83,25 @@ class AuthService extends ChangeNotifier {
     return body;
   }
 
+  Future changePassword(oldpassword, newpassword) async {
+    var user = await AuthService().getuserFromStorage();
+    var data = {
+      'old_password': oldpassword,
+      'new_password': newpassword,
+    };
+    var response = await AuthService()
+        .postData(data, 'changePassword?token=' + user!.token!);
+    // print(response.body.toString());
+    var body = json.decode(response.body);
+    return body;
+  }
+
   logout() async {
     var response = {"success": true, "message": "success achived"};
     SharedPreferences localStorage = await SharedPreferences.getInstance();
     localStorage.remove('user');
     _user = null;
     notifyListeners();
-
-    // MyNavigate.navigatepushuntil(Login(), context);
-
     return response;
   }
 
@@ -111,9 +139,10 @@ class AuthService extends ChangeNotifier {
     var data = {'token': user!.token, 'user_id': userId};
     var response = await AuthService().postData(data, 'getAUser');
 
+    print('response.bod');
+    print(response.body);
     var responseData = json.decode(response.body);
     var postMap = responseData['_id'];
-
     var userFromNetWork = User.fromJson(responseData['user']);
     // postsController.allPost.add(books.fromJson(data));
     return userFromNetWork;

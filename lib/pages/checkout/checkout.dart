@@ -59,7 +59,6 @@ class _CheckoutState extends State<Checkout> {
                   children: [
                     NormalCurveContainer(
                         pagetitle: 'CHECKOUT',
-                        size: size(context),
                         height: size(context).height * 0.43,
                         container_radius: 140,
                         widget: AtmCard(

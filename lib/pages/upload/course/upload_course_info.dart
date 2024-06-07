@@ -104,7 +104,6 @@ class _UploadCourseInfoState extends State<UploadCourseInfo> {
               builder: (context) => Column(
                 children: [
                   NormalCurveContainer(
-                    size: size,
                     height: size.height * 0.17,
                     showDrawer: false,
                     container_radius: 90,
@@ -244,7 +243,8 @@ class _UploadCourseInfoState extends State<UploadCourseInfo> {
                                   maxLines: 3,
                                   decoration:
                                       MyTextFieldDecoration.textFieldDecoration(
-                                          hintText: 'Course requirements'),
+                                          hintText:
+                                              'Course requirements(if none type None)'),
                                   onChanged: (val) {
                                     setState(() => requirements = val);
                                   },

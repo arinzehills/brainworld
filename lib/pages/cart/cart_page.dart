@@ -177,7 +177,7 @@ class _MyCartWidgetState extends State<MyCartWidget> {
                               'Total',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 16,
+                                fontSize: 13,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -185,7 +185,7 @@ class _MyCartWidgetState extends State<MyCartWidget> {
                               'NGN ${cartController.total}',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 26,
+                                fontSize: 24,
                               ),
                             ),
                           ],
@@ -216,8 +216,8 @@ class _MyCartWidgetState extends State<MyCartWidget> {
   }
 
   Padding cartListWidget(cartItems, int index, CartService cartController) {
-    print('cartItems[index].imageUrl');
-    print(cartItems[index].imageUrl);
+    print('cartItems[index].imageUrl chas');
+    print(cartItems[index].toJson());
     return Padding(
       padding: const EdgeInsets.only(bottom: 10.0),
       child: Container(

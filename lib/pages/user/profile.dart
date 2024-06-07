@@ -83,7 +83,6 @@ class _ProfileState extends State<Profile> {
                       builder: (context) => Column(
                         children: [
                           NormalCurveContainer(
-                            size: size,
                             height: size.height * 0.24,
                             pagetitle: 'Profile',
                             showDrawer: true,

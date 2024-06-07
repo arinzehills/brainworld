@@ -7,7 +7,9 @@ import 'package:brainworld/components/profile_user_widget.dart';
 import 'package:brainworld/components/utilities_widgets/mybottommodals.dart';
 import 'package:brainworld/components/utilities_widgets/mydialogs.dart';
 import 'package:brainworld/components/utilities_widgets/skeleton.dart';
+import 'package:brainworld/components/utilities_widgets/url_to_readable.dart';
 import 'package:brainworld/constants/constant.dart';
+import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/controllers/post_controller.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/chats/components/chat_icon_gradient.dart';
@@ -106,14 +108,24 @@ class _CoursesTileState extends State<CoursesTile> {
                                 ? 'assets/svg/gragicon.svg'
                                 : 'assets/svg/posticon.svg'),
                         GestureDetector(
-                            onTap: () {
-                              // widget.post.postType == 'course'
-                              //     ?
+                            onTap: () async {
+                              var ownerId = await AuthService()
+                                  .getuserFromStorage()
+                                  .then((value) => value!.id);
+                              PostsModel course = widget.postsController!
+                                  .allPost[widget.courseIndex!];
+                              bool isOwner = ownerId == course.user_id;
+                              if (course.postType == 'post' && !isOwner) {
+                                Constants.showTaost(msg: "No a course");
+                                return;
+                              }
+                              //  return                           widget.post.postType == 'course'
+                              //                                 ?
+                              // Constants.showTaost(msg: "")
                               courseDetailsBottomSheet(
                                   context: context,
                                   socket: widget.socket,
-                                  postsController: widget.postsController!,
-                                  courseIndex: widget.courseIndex,
+                                  course: course,
                                   cartController: cartController);
                             },
                             child: Icon(
@@ -130,14 +142,19 @@ class _CoursesTileState extends State<CoursesTile> {
                         child: MyCachedNetworkImage(
                           imgUrl: widget.post.imageUrl!,
                           height: 130,
-                          width: 120,
                         ),
                       )
-                    : Image.asset(
-                        'assets/images/womanwithlaptop.jpeg',
-                        height: 120,
-                        width: 600,
-                      ),
+                    : widget.post.postType == 'course'
+                        ? MyCachedNetworkImage(
+                            imgUrl: UrlToReadable.urlToReadableURL(
+                                widget.post.videoURL!, '.png'),
+                            width: size(context).width * 0.89,
+                          )
+                        : Image.asset(
+                            'assets/images/womanwithlaptop.jpeg',
+                            height: 120,
+                            width: 600,
+                          ),
                 Container(
                   height: 20,
                   child: Text(
@@ -245,20 +262,20 @@ class _CoursesTileState extends State<CoursesTile> {
               SizedBox(
                 width: 5,
               ),
-              ReactionIcon(
-                  iconUrl: 'assets/svg/sendicon.svg',
-                  onClick: () {
-                    MyDialogs.comingSoon(
-                      context,
-                      bg: Colors.white,
-                      buttonLabels: {
-                        'label': 'Ok',
-                        'onClick': () {
-                          Navigator.pop(context);
-                        }
-                      },
-                    );
-                  }),
+              // ReactionIcon(
+              //     iconUrl: 'assets/svg/sendicon.svg',
+              //     onClick: () {
+              //       MyDialogs.comingSoon(
+              //         context,
+              //         bg: Colors.white,
+              //         buttonLabels: {
+              //           'label': 'Ok',
+              //           'onClick': () {
+              //             Navigator.pop(context);
+              //           }
+              //         },
+              //       );
+              //     }),
             ],
           ),
           SizedBox(

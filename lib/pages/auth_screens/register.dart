@@ -10,6 +10,7 @@ import 'package:brainworld/constants/constant.dart';
 import 'package:brainworld/constants/consts.dart';
 import 'package:brainworld/models/user.dart';
 import 'package:brainworld/pages/auth_screens/login.dart';
+import 'package:brainworld/pages/auth_screens/verifyuser.dart';
 import 'package:brainworld/pages/getstarted_page.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:flutter/material.dart';
@@ -211,8 +212,12 @@ class _RegisterState extends State<Register> {
                                   // var body = json.decode(response.body);
                                   print(response['success']);
                                   if (response['success'] == true) {
+                                    var user = User.fromJson(response['user']);
                                     Navigator.pop(context);
-                                    snackBar(BottomNavigation(), context,
+                                    snackBar(
+                                        VerifyUser(
+                                            email: email, user_id: user.id),
+                                        context,
                                         'Registered in successfully');
                                   } else {
                                     Navigator.pop(context);

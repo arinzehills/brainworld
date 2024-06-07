@@ -78,9 +78,8 @@ class _ClassRoomWelcomeState extends State<ClassRoomWelcome> {
           : Column(
               children: [
                 NormalCurveContainer(
-                  size: size,
                   height: size.height * 0.21,
-                  // showDrawer: true,
+                  showDrawer: true,
                   container_radius: 90,
                   // pagetitle: '2',
                   widget: Padding(

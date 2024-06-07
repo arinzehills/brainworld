@@ -9,10 +9,14 @@ import 'package:brainworld/models/cart_model.dart';
 import 'package:brainworld/models/lab_intro_model.dart';
 import 'package:brainworld/models/order_info.dart';
 import 'package:brainworld/models/user.dart';
+import 'package:brainworld/pages/orders/orders.dart';
 import 'package:brainworld/pages/upload/course/model/course.dart';
 import 'package:brainworld/services/auth_service.dart';
 import 'package:brainworld/services/order_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutterwave_standard/core/flutterwave.dart';
+import 'package:flutterwave_standard/models/requests/customer.dart';
+import 'package:flutterwave_standard/models/requests/customizations.dart';
 // import 'package:flutterwave/flutterwave.dart';
 import 'package:get/get.dart';
 import '../../components/bottomnavigation.dart';
@@ -54,7 +58,6 @@ class _CheckoutSummaryState extends State<CheckoutSummary> {
                   children: [
                     NormalCurveContainer(
                       pagetitle: 'CHECKOUT SUMMARY',
-                      size: size,
                       height: size.height * 0.49,
                       container_radius: 140,
                       widget:
@@ -201,7 +204,7 @@ class _CheckoutSummaryState extends State<CheckoutSummary> {
                   widthRatio: 0.4,
                   fontSize: 16,
                   pressed: () {
-                    // MyNavigate.navigateandreplace(MyCourses(), context);
+                    MyNavigate.navigateandreplace(Orders(), context);
                   },
                 ),
               ],
@@ -217,40 +220,44 @@ class _CheckoutSummaryState extends State<CheckoutSummary> {
     // print(object)
     // print(cartController.cartItems.keys.toList());
     final cartItem = cartController.cartItems.keys.toList();
-
-    OrderService.orderItems(cartItem, cartController.total);
+    _handlePaymentInitialization();
+    // OrderService.orderItems(cartItem, cartController.total);
   }
 
   _handlePaymentInitialization() async {
-    // final flutterwave = Flutterwave.forUIPayment(
-    //   amount: cartController.total,
-    //   currency: FlutterwaveCurrency.NGN,
-    //   context: this.context,
-    //   publicKey: "FLWPUBK_TEST-b6fec30caf684ee6845762074efb8ce3-X",
-    //   encryptionKey: 'FLWSECK_TESTa753a5576d98',
-    //   email: user(context).email,
-    //   fullName: user(context).full_name,
-    //   txRef: DateTime.now().toIso8601String(),
-    //   narration: "Brain World academy",
-    //   isDebugMode: true,
-    //   phoneNumber: widget.phone,
-    //   acceptCardPayment: true,
-    // );
-    // final response = await flutterwave.initializeForUiPayments();
-    // if (response != null) {
-    //   print(response.data!.status);
-    //   // setState(() {
-    //   //   loading = true;
-    //   // });
-    //   if (response.data!.status == 'successful') {
-    //     final List<CartModel> cartItem = cartController.cartItems.keys.toList();
-    //     CartService.purchaseCourse(cartItem, context);
-    //     setState(() {
-    //       orderStatus = true;
-    //     });
-    //   }
-    // } else {
-    //   Get.snackbar("No Response!", 'You cancelled the purchase');
-    // }
+    // final cartItem = cartController.cartItems.keys.toList();
+    // var res = await OrderService.orderItems(cartItem, cartController.total);
+
+    // setState(() => {orderStatus = res['success']});
+
+    final flutterwave = Flutterwave(
+        paymentOptions: 'card',
+        amount: "${int.parse(cartController.total) - 200}",
+        currency: 'NGN',
+        context: this.context,
+        publicKey: "FLWPUBK_TEST-b6fec30caf684ee6845762074efb8ce3-X",
+        customer: Customer(
+            email: 'arinzehill@gmail.com',
+            name: "Arinze",
+            phoneNumber: '08192192112'),
+        txRef: DateTime.now().toIso8601String(),
+        isTestMode: true,
+        customization: Customization(title: "Checkout"),
+        redirectUrl: "https://buyenergyunits.com");
+    final response = await flutterwave.charge();
+    if (response != null) {
+      print(response.status);
+      // setState(() {
+      //   loading = true;
+      // });
+      if (response.status == 'successful') {
+        final cartItem = cartController.cartItems.keys.toList();
+        var res = await OrderService.orderItems(cartItem, cartController.total);
+
+        setState(() => {orderStatus = res['success']});
+      }
+    } else {
+      Get.snackbar("No Response!", 'You cancelled the purchase');
+    }
   }
 }

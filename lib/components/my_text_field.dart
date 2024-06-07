@@ -69,11 +69,11 @@ class _MyTextFieldState extends State<MyTextField> {
       onTap: widget.onTap,
       obscureText: widget.obscureText ?? false,
       decoration: textFieldDecoration.copyWith(
-        prefixIcon: widget.prefixIcon,
-        suffixIcon: widget.suffixIconButton,
-        // suffixIcon: ,
-        hintText: widget.hintText,
-      ),
+          prefixIcon: widget.prefixIcon,
+          suffixIcon: widget.suffixIconButton,
+          // suffixIcon: ,
+          hintText: widget.hintText,
+          hintStyle: TextStyle(fontSize: 12)),
       onChanged: widget.onChanged,
     );
   }
