@@ -20,7 +20,8 @@
         android:label="brainworld"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true"
+        android:usesCleartextTraffic="true"brainworldservices@gmail.com
+Password: Brainworld91$
         >
 
         <activity
